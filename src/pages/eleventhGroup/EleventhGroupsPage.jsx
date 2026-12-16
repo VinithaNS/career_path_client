@@ -9,7 +9,7 @@ const EleventhGroupsPage = () => {
     <section className="page eleventh-groups-page">
       <div className="eleventh-groups-page-header">
         <div className="eleventh-groups-page-icon">
-          <GraduationCap size={28} />
+          {/* <GraduationCap size={28} /> */}
         </div>
 
         <div>

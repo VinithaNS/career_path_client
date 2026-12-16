@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-
 import { useNavigate } from "react-router-dom";
 
-import { ArrowRight, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { getActiveEleventhGroups } from "../../services/eleventhGroupService";
+import {
+  useActiveEleventhGroups,
+  usePrefetchEleventhGroup
+} from "../../hooks/useEleventhGroups";
 
 import "./eleventhGroup.css";
 
@@ -61,54 +62,72 @@ const getTheme = (code = "", name = "") => {
   return GROUP_THEMES["DEFAULT"];
 };
 
+const EleventhGroupSkeleton = () => (
+  <div
+    className="eleventh-showcase-grid"
+    aria-busy="true"
+    aria-label="Loading 11th streams"
+  >
+    {Array.from({ length: 6 }).map((_, idx) => (
+      <div
+        key={idx}
+        className="eleventh-modern-card animate-pulse"
+        style={{ minHeight: 220 }}
+      >
+        <div className="w-12 h-12 rounded-2xl bg-slate-200 mb-4" />
+        <div className="h-5 w-3/4 rounded bg-slate-200 mb-3" />
+        <div className="flex flex-wrap gap-2 mb-5">
+          <div className="h-4 w-16 rounded-full bg-slate-200" />
+          <div className="h-4 w-14 rounded-full bg-slate-200" />
+          <div className="h-4 w-16 rounded-full bg-slate-200" />
+        </div>
+        <div className="h-9 w-28 rounded-xl bg-slate-200 mt-auto" />
+      </div>
+    ))}
+  </div>
+);
+
 const EleventhGroups = () => {
   const navigate = useNavigate();
-  const [groups, setGroups] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: groups = [],
+    isLoading,
+    isError,
+    error
+  } = useActiveEleventhGroups();
+  const prefetchGroup = usePrefetchEleventhGroup();
 
-  useEffect(() => {
-    let isMounted = true;
-    const load = async () => {
-      try {
-        setLoading(true);
-        const res = await getActiveEleventhGroups();
-        if (isMounted) setGroups(res?.data || res || []);
-      } catch (err) {
-        if (isMounted)
-          setError(err.message || "Failed to load 11th grade groups.");
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-    load();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="eleventh-loading-box">
-        <RefreshCw size={24} className="spin" />
-        <span>Loading Streams...</span>
-      </div>
-    );
+  if (isLoading) {
+    return <EleventhGroupSkeleton />;
   }
 
-  if (error) {
-    return <div className="eleventh-error-box">{error}</div>;
+  if (isError) {
+    return (
+      <div className="eleventh-error-box">
+        {error?.message || "Failed to load 11th grade groups."}
+      </div>
+    );
   }
 
   return (
     <div className="eleventh-showcase-grid">
       {groups.map((group) => {
-        const theme = getTheme(group.groupCode, group.groupName);
+        const groupId = group._id || group.id;
+        // Safe fallbacks for different property naming conventions from backend
+        const gCode = group.groupCode || group.code || "";
+        const gName =
+          group.groupName || group.name || group.title || "Unnamed Stream";
+        const subjects = group.coreSubjects || group.subjects || [];
+
+        const theme = getTheme(gCode, gName);
+
         return (
           <div
-            key={group._id}
+            key={groupId}
             className="eleventh-modern-card"
             style={{ "--card-accent": theme.color }}
+            onMouseEnter={() => prefetchGroup(groupId)}
+            onFocus={() => prefetchGroup(groupId)}
           >
             <div
               className="card-ambient-glow"
@@ -122,10 +141,10 @@ const EleventhGroups = () => {
               <span className="card-emoji-visual">{theme.icon}</span>
             </div>
 
-            <h3 className="card-group-title">{group.groupName}</h3>
+            <h3 className="card-group-title">{gName}</h3>
 
             <div className="card-subject-pill-row">
-              {group.coreSubjects?.slice(0, 4).map((sub, i) => (
+              {subjects.slice(0, 4).map((sub, i) => (
                 <span key={i} className="card-subject-dot">
                   {sub}
                 </span>
@@ -135,7 +154,7 @@ const EleventhGroups = () => {
             <button
               type="button"
               className="card-explore-action"
-              onClick={() => navigate(`/eleventh-groups/${group._id}`)}
+              onClick={() => navigate(`/eleventh-groups/${groupId}`)}
             >
               <span>Explore</span>
               <ArrowRight size={15} />

@@ -21,6 +21,7 @@ import {
   getSkillById,
   getSkillVideos
 } from "../../services/skillService";
+import { API_BASE_URL } from "../../api/apiClient";
 
 import "./CourseLearningPath.css";
 
@@ -212,8 +213,7 @@ export default function CourseLearningPath({ embedded = false }) {
 
         {errorMsg && (
           <div className="clp-error">
-            {errorMsg} — check that the API is running at
-            http://localhost:5000/api
+            {errorMsg} — check that the API is running at {API_BASE_URL}
           </div>
         )}
 

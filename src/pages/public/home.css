@@ -2,18 +2,18 @@
    THEME VARIABLES & PAGE ROOT
 ========================================================= */
 :root {
-  --brand-primary: #3b0764;
-  --brand-gradient: linear-gradient(135deg, #9333ea, #ec4899);
-  --brand-accent: #ec4899;
-  --brand-accent-light: #f9a8d4;
-  --brand-bg: #fdf2f8;
-  --brand-text: #2d1b4e;
-  --brand-text-muted: #7c6e8c;
-  --brand-border: #f5d9ea;
-  --section-purple-bg: #faf5ff;
-  --section-pink-bg: #fff7fb;
-  --section-orange-bg: #fffaf5;
-  --section-green-bg: #f5fcf8;
+  --brand-primary: #1e1b4b;
+  --brand-gradient: linear-gradient(135deg, #4f46e5, #0d9488);
+  --brand-accent: #0d9488;
+  --brand-accent-light: #99f6e4;
+  --brand-bg: #eef2ff;
+  --brand-text: #1e293b;
+  --brand-text-muted: #475569;
+  --brand-border: #e2e8f0;
+  --section-purple-bg: #f8fafc;
+  --section-pink-bg: #f0fdfa;
+  --section-orange-bg: #f8fafc;
+  --section-green-bg: #f0fdf4;
 }
 
 .page {
@@ -38,7 +38,7 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #fdf2f8 0%, #fceef5 50%, #f3e8ff 100%);
+  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 55%, #f0fdfa 100%);
   border-bottom: 1px solid var(--brand-border);
 }
 
@@ -52,8 +52,8 @@
   align-items: center;
   padding: 8px 16px;
   border-radius: 999px;
-  background: #fce7f3;
-  color: #c026d3;
+  background: #e0e7ff;
+  color: #4338ca;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;

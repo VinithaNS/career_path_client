@@ -1,21 +1,14 @@
-// services/assessmentAttemptService.js
-import api from "./api";
+import API from "../api/axiosInstance";
 
-export const startAssessment = async (studentId, assessmentId) => {
-  const response = await api.post("/assessment-attempts/start", {
-    studentId,
+export const startAssessment = async (assessmentId) => {
+  const response = await API.post("/assessment-attempts/start", {
     assessmentId
   });
   return response.data;
 };
 
-export const getAttemptById = async (id) => {
-  const response = await api.get(`/assessment-attempts/${id}`);
-  return response.data;
-};
-
 export const submitAnswer = async (attemptId, questionId, selectedAnswer) => {
-  const response = await api.post(`/assessment-attempts/answer/${attemptId}`, {
+  const response = await API.post(`/assessment-attempts/answer/${attemptId}`, {
     questionId,
     selectedAnswer
   });
@@ -23,11 +16,20 @@ export const submitAnswer = async (attemptId, questionId, selectedAnswer) => {
 };
 
 export const completeAttempt = async (attemptId) => {
-  const response = await api.post(`/assessment-attempts/complete/${attemptId}`);
+  const response = await API.post(`/assessment-attempts/complete/${attemptId}`);
   return response.data;
 };
 
-export const abandonAttempt = async (attemptId) => {
-  const response = await api.post(`/assessment-attempts/abandon/${attemptId}`);
+export const getAttemptById = async (attemptId) => {
+  const response = await API.get(`/assessment-attempts/${attemptId}`);
   return response.data;
 };
+
+export const assessmentAttemptService = {
+  startAssessment,
+  submitAnswer,
+  completeAttempt,
+  getAttemptById
+};
+
+export default assessmentAttemptService;

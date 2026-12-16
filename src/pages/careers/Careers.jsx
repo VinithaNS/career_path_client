@@ -4,21 +4,73 @@ import { useNavigate } from "react-router-dom";
 
 import {
   ArrowRight,
+  Award,
   Briefcase,
+  Compass,
+  Layers,
+  Map,
+  Search,
+  Sparkles,
   TrendingUp,
-  RefreshCw,
-  Compass
+  X
 } from "lucide-react";
 
 import { getAllCareers } from "../../services/careerService";
-import PageHeader from "../../components/common/PageHeader";
+import Pagination from "../../components/common/Pagination";
 
 import "./careers.css";
+
+const PAGE_SIZE = 9;
+
+const CARD_ACCENTS = [
+  { bar: "#4f46e5", soft: "#eef2ff", text: "#4338ca" },
+  { bar: "#0d9488", soft: "#f0fdfa", text: "#0f766e" },
+  { bar: "#2563eb", soft: "#eff6ff", text: "#1d4ed8" },
+  { bar: "#d97706", soft: "#fffbeb", text: "#b45309" },
+  { bar: "#7c3aed", soft: "#f5f3ff", text: "#6d28d9" }
+];
+
+const formatCareerSalary = (career) => {
+  if (career?.averageSalary) return career.averageSalary;
+  const range = career?.salaryRange;
+  if (typeof range === "string" && range.trim()) return range;
+  if (range && typeof range === "object") {
+    if (range.min !== undefined && range.max !== undefined) {
+      const minLakh =
+        range.min >= 100000 ? (range.min / 100000).toFixed(1) : range.min;
+      const maxLakh =
+        range.max >= 100000 ? (range.max / 100000).toFixed(1) : range.max;
+      return `₹${minLakh} - ₹${maxLakh} LPA`;
+    }
+    if (range.min !== undefined) return `₹${range.min}+`;
+  }
+  return "Package varies by role";
+};
+
+const CareerSkeletonGrid = () => (
+  <div className="careers-bento-grid" aria-busy="true">
+    {Array.from({ length: 6 }).map((_, idx) => (
+      <div
+        key={idx}
+        className="career-bento-card animate-pulse"
+        style={{ minHeight: 240 }}
+      >
+        <div className="h-5 w-24 rounded-full bg-slate-200 mb-4" />
+        <div className="h-6 w-3/4 rounded bg-slate-200 mb-3" />
+        <div className="h-4 w-full rounded bg-slate-200 mb-2" />
+        <div className="h-4 w-2/3 rounded bg-slate-200 mb-6" />
+        <div className="h-9 w-full rounded-xl bg-slate-200 mt-auto" />
+      </div>
+    ))}
+  </div>
+);
 
 const Careers = () => {
   const navigate = useNavigate();
   const [careers, setCareers] = useState([]);
   const [selectedTag, setSelectedTag] = useState("All");
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -51,94 +103,255 @@ const Careers = () => {
   const tags = useMemo(() => {
     const set = new Set();
     careers.forEach((c) => {
-      if (c.industry) set.add(c.industry);
+      const tag = c.categoryId?.name || c.industry;
+      if (tag) set.add(tag);
     });
     return ["All", ...Array.from(set)];
   }, [careers]);
 
   const filtered = useMemo(() => {
-    if (selectedTag === "All") return careers;
-    return careers.filter((c) => c.industry === selectedTag);
-  }, [careers, selectedTag]);
+    const term = search.trim().toLowerCase();
+    return careers.filter((c) => {
+      const catTag = c.categoryId?.name || c.industry;
+      const matchesTag = selectedTag === "All" || catTag === selectedTag;
+      const skillsText = Array.isArray(c.requiredSkills)
+        ? c.requiredSkills.join(" ")
+        : "";
+      const rolesText = Array.isArray(c.jobRoles) ? c.jobRoles.join(" ") : "";
+      const matchesSearch =
+        !term ||
+        (c.careerName || "").toLowerCase().includes(term) ||
+        (c.careerCode || "").toLowerCase().includes(term) ||
+        (c.shortDescription || c.description || "").toLowerCase().includes(term) ||
+        skillsText.toLowerCase().includes(term) ||
+        rolesText.toLowerCase().includes(term);
+      return matchesTag && matchesSearch;
+    });
+  }, [careers, selectedTag, search]);
+
+  const paginatedCareers = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
 
   return (
-    <div className="catalog-layout-container">
-      <PageHeader
-        badge="EXPLORE YOUR PASSION"
-        title="Discover the Right"
-        highlightTitle="Career for You"
-        description="Browse career paths, estimated salary projections, and industry requirements to find your ideal direction."
-        breadcrumbs={[{ label: "Careers" }]}
-      />
+    <section className="career-hub-page">
+      <div className="career-hub-container">
+        {/* Compact Command Header */}
+        <header className="career-command-bar">
+          <div className="career-command-left">
+            <span className="career-eyebrow-pill">
+              <Compass size={14} />
+              <span>CAREER INTELLIGENCE HUB</span>
+            </span>
+            <h1>
+              Explore Career <span>Pathways</span>
+            </h1>
+            <p>
+              Compare salary benchmarks, required skills, and direct roadmaps
+              across verified careers.
+            </p>
+          </div>
 
-      {/* Modern Filter Pills */}
-      <div className="catalog-filter-bar">
-        {tags.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            className={`catalog-filter-pill ${selectedTag === tag ? "active" : ""}`}
-            onClick={() => setSelectedTag(tag)}
-          >
-            {tag}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="catalog-status-box">
-          <RefreshCw size={24} className="spin" />
-          <span>Loading Career Opportunities...</span>
-        </div>
-      ) : error ? (
-        <div className="catalog-status-box error">{error}</div>
-      ) : (
-        <div className="careers-responsive-grid">
-          {filtered.map((career) => (
-            <div key={career._id} className="career-modern-card">
-              <div className="career-card-header">
-                <div className="career-icon-box">
-                  <Briefcase size={20} />
-                </div>
-                <span className="career-code-chip">
-                  {career.careerCode || "CAREER"}
-                </span>
+          <div className="career-command-right">
+            <div className="career-stat-cluster">
+              <div className="career-mini-stat">
+                <strong>{careers.length}</strong>
+                <span>Careers</span>
               </div>
-
-              <h3>{career.careerName}</h3>
-              <p>{career.description}</p>
-
-              <div className="career-meta-box">
-                <div className="meta-salary">
-                  <TrendingUp size={15} />
-                  <span>
-                    {career.averageSalary ||
-                      career.salaryRange ||
-                      "₹4 - 12 LPA"}
-                  </span>
-                </div>
-                {career.demandLevel && (
-                  <span
-                    className={`demand-tag ${career.demandLevel.toLowerCase()}`}
-                  >
-                    {career.demandLevel} Demand
-                  </span>
-                )}
+              <div className="career-mini-stat">
+                <strong>{Math.max(tags.length - 1, 0)}</strong>
+                <span>Domains</span>
               </div>
+            </div>
 
+            <div className="career-search-shell">
+              <Search size={17} className="text-slate-400 shrink-0" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search title, skill, or job role..."
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setCurrentPage(1);
+                  }}
+                  aria-label="Clear career search"
+                  className="career-search-clear"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Domain Filter Chips */}
+        {tags.length > 1 && (
+          <div className="career-domain-rail">
+            <span className="career-rail-label">
+              <Layers size={14} />
+              <span>Domain:</span>
+            </span>
+            {tags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                className={`career-domain-chip ${
+                  selectedTag === tag ? "active" : ""
+                }`}
+                onClick={() => {
+                  setSelectedTag(tag);
+                  setCurrentPage(1);
+                }}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Content */}
+        {loading ? (
+          <CareerSkeletonGrid />
+        ) : error ? (
+          <div className="career-empty-panel error">
+            <p>{error}</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="career-empty-panel">
+            <Briefcase size={32} className="text-indigo-500 mb-2" />
+            <h3>No matching careers found</h3>
+            <p>Try another keyword or reset the domain filter.</p>
+            {(search || selectedTag !== "All") && (
               <button
                 type="button"
-                className="career-card-btn"
-                onClick={() => navigate(`/careers/${career._id}`)}
+                className="career-reset-btn"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedTag("All");
+                  setCurrentPage(1);
+                }}
               >
-                <span>View Details</span>
-                <ArrowRight size={15} />
+                Reset Filters
               </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="careers-bento-grid">
+              {paginatedCareers.map((career, idx) => {
+                const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
+                const skills = Array.isArray(career.requiredSkills)
+                  ? career.requiredSkills
+                  : [];
+                const categoryName =
+                  career.categoryId?.name || career.industry || "Career Track";
+
+                return (
+                  <article
+                    key={career._id}
+                    className="career-bento-card"
+                    style={{ "--card-accent": accent.bar }}
+                  >
+                    <div className="career-bento-accent-strip" />
+
+                    <div className="career-bento-top">
+                      <span
+                        className="career-domain-tag"
+                        style={{
+                          backgroundColor: accent.soft,
+                          color: accent.text
+                        }}
+                      >
+                        {categoryName}
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        {career.isFeatured && (
+                          <span className="career-featured-star" title="Featured">
+                            <Sparkles size={12} />
+                            <span>Featured</span>
+                          </span>
+                        )}
+                        <span className="career-code-tag">
+                          {career.careerCode || "ROLE"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h2 className="career-bento-title">{career.careerName}</h2>
+                    <p className="career-bento-desc">
+                      {career.shortDescription ||
+                        career.description ||
+                        "Explore education requirements, skills, and roadmap milestones."}
+                    </p>
+
+                    {skills.length > 0 && (
+                      <div className="career-skill-chips">
+                        {skills.slice(0, 3).map((skill, sIdx) => (
+                          <span key={sIdx} className="career-skill-chip">
+                            <Award size={11} />
+                            {skill}
+                          </span>
+                        ))}
+                        {skills.length > 3 && (
+                          <span className="career-skill-more">
+                            +{skills.length - 3} more
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="career-bento-footer">
+                      <div className="career-salary-metric">
+                        <TrendingUp size={15} className="text-teal-600" />
+                        <span>{formatCareerSalary(career)}</span>
+                      </div>
+
+                      <div className="career-card-actions">
+                        <button
+                          type="button"
+                          className="career-roadmap-mini-btn"
+                          title="View Career Roadmap"
+                          onClick={() =>
+                            navigate(`/careers/roadmap/${career._id}`)
+                          }
+                        >
+                          <Map size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          className="career-explore-btn"
+                          onClick={() => navigate(`/careers/${career._id}`)}
+                        >
+                          <span>Explore</span>
+                          <ArrowRight size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          ))}
-        </div>
-      )}
-    </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filtered.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
+      </div>
+    </section>
   );
 };
 

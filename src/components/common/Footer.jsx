@@ -1,119 +1,130 @@
-// src/components/common/Footer.jsx
+import React from "react";
 
 import { Link } from "react-router-dom";
 
-import { GraduationCap, Mail, Phone, MapPin } from "lucide-react";
-
-import {
-  FaFacebookF,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedinIn
-} from "react-icons/fa";
-
-import "./Footer.css";
-
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="footer-top">
-        {/* =================================================
-            BRAND COLUMN
-        ================================================= */}
-
-        <div className="footer-brand">
-          <div className="footer-logo">
-            <div className="footer-logo-icon">
-              <GraduationCap size={26} />
+    <footer className="mt-auto w-full bg-gradient-to-r from-slate-950 via-purple-950 to-indigo-950 text-slate-300 border-t border-purple-900/40 pt-16 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+        {/* Brand Column */}
+        <div className="space-y-4 md:col-span-1">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
+              CP
             </div>
-            <div>
-              <h3>CareerPath</h3>
-              <p>Guiding Your Future</p>
-            </div>
+            <span className="text-xl font-black tracking-tight text-white">
+              Career<span className="text-purple-400">Path</span>
+            </span>
           </div>
-
-          <p className="footer-about">
-            Helping students discover the right career, courses and colleges
-            with personalized guidance and AI-powered tools.
+          <p className="text-xs text-slate-400 leading-relaxed">
+            Guiding students through personalized educational streams,
+            accredited colleges, structured career roadmaps, and AI skill
+            assessments.
           </p>
-
-          <div className="footer-socials">
-            <a href="#" aria-label="Facebook">
-              <FaFacebookF size={15} />
-            </a>
-            <a href="#" aria-label="Twitter">
-              <FaTwitter size={15} />
-            </a>
-            <a href="#" aria-label="Instagram">
-              <FaInstagram size={15} />
-            </a>
-            <a href="#" aria-label="LinkedIn">
-              <FaLinkedinIn size={15} />
-            </a>
-          </div>
         </div>
 
-        {/* =================================================
-            EXPLORE
-        ================================================= */}
-
-        <div className="footer-col">
-          <h4>Explore</h4>
-          <Link to="/">Home</Link>
-          <Link to="/careers">Careers</Link>
-          <Link to="/education">Education</Link>
-          <Link to="/roadmap">Roadmap</Link>
+        {/* Quick Links */}
+        <div>
+          <h4 className="text-xs font-extrabold uppercase tracking-widest text-purple-300 mb-4">
+            Quick Navigation
+          </h4>
+          <ul className="space-y-2.5 text-xs">
+            <li>
+              <Link to="/" className="hover:text-purple-300 transition">
+                Home Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/eleventh-groups"
+                className="hover:text-purple-300 transition"
+              >
+                11th Grade Streams
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/education"
+                className="hover:text-purple-300 transition"
+              >
+                Degree Programs
+              </Link>
+            </li>
+            <li>
+              <Link to="/careers" className="hover:text-purple-300 transition">
+                Career Directory
+              </Link>
+            </li>
+          </ul>
         </div>
 
-        {/* =================================================
-            RESOURCES
-        ================================================= */}
-
-        <div className="footer-col">
-          <h4>Resources</h4>
-          <Link to="/assessments">Assessments</Link>
-          <Link to="/colleges">Colleges</Link>
-          <Link to="/exams">Exams</Link>
-          <Link to="/resources">Resources</Link>
+        {/* Resources & Tools */}
+        <div>
+          <h4 className="text-xs font-extrabold uppercase tracking-widest text-purple-300 mb-4">
+            Prep & Tools
+          </h4>
+          <ul className="space-y-2.5 text-xs">
+            <li>
+              <Link to="/roadmap" className="hover:text-purple-300 transition">
+                Interactive Roadmaps
+              </Link>
+            </li>
+            <li>
+              <Link to="/exams" className="hover:text-purple-300 transition">
+                Government Exams
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/assessments"
+                className="hover:text-purple-300 transition"
+              >
+                Skill Assessments
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/resources"
+                className="hover:text-purple-300 transition"
+              >
+                Study Handbooks
+              </Link>
+            </li>
+          </ul>
         </div>
 
-        {/* =================================================
-            AI TOOLS + MORE
-        ================================================= */}
-
-        <div className="footer-col">
-          <h4>More</h4>
-          <Link to="/ai-tools">AI Tools</Link>
-          <Link to="/profile">My Profile</Link>
-        </div>
-
-        {/* =================================================
-            CONTACT
-        ================================================= */}
-
-        <div className="footer-col footer-contact">
-          <h4>Contact Us</h4>
-          <span>
-            <Mail size={15} /> support@careerpath.com
-          </span>
-          <span>
-            <Phone size={15} /> +91 98765 43210
-          </span>
-          <span>
-            <MapPin size={15} /> Coimbatore, Tamil Nadu, India
-          </span>
+        {/* Contact Info */}
+        <div>
+          <h4 className="text-xs font-extrabold uppercase tracking-widest text-purple-300 mb-4">
+            Contact Support
+          </h4>
+          <ul className="space-y-2 text-xs text-slate-400">
+            <li>
+              Email:{" "}
+              <a
+                href="mailto:support@careerpath.com"
+                className="text-purple-300 hover:underline"
+              >
+                support@careerpath.com
+              </a>
+            </li>
+            <li>Phone: +91 9626597049</li>
+            <li>Location: Coimbatore, Tamil Nadu, India</li>
+          </ul>
         </div>
       </div>
 
-      <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} CareerPath. All rights reserved.</p>
-        <div className="footer-bottom-links">
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Service</Link>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 border-t border-purple-900/30 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+        <p>© 2026 CareerPath Education Ecosystem. All rights reserved.</p>
+        <div className="flex gap-6">
+          <span className="hover:text-purple-300 cursor-pointer transition">
+            Privacy Policy
+          </span>
+          <span className="hover:text-purple-300 cursor-pointer transition">
+            Terms of Service
+          </span>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

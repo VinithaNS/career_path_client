@@ -82,7 +82,7 @@ const AssessmentDetails = () => {
       setStarting(true);
       setError("");
 
-      const response = await startAssessment(studentId, id);
+      const response = await startAssessment(id);
 
       if (response?.success) {
         navigate(`/assessments/attempt/${response.data._id}`);

@@ -1,40 +1,36 @@
-import api from "./api";
+import API from "../api/axiosInstance";
 
-// Create AI recommendation
-export const createRecommendation = async (data) => {
-  const response = await api.post("/ai-recommendation/create", data);
-
+// 1. Define named functions directly
+export const getLatestByStudent = async (studentId) => {
+  const response = await API.get(
+    `/ai-recommendations/student/${studentId}/latest`
+  );
   return response.data;
 };
 
-// Get recommendation by ID
-export const getRecommendationById = async (recommendationId) => {
-  const response = await api.get(`/ai-recommendation/${recommendationId}`);
-
-  return response.data;
-};
-
-// Get all recommendations of student
-export const getStudentRecommendations = async (studentId) => {
-  const response = await api.get(`/ai-recommendation/student/${studentId}`);
-
-  return response.data;
-};
-
-// Get latest recommendation
 export const getLatestRecommendation = async (studentId) => {
-  const response = await api.get(
-    `/ai-recommendation/student/${studentId}/latest`
+  const response = await API.get(
+    `/ai-recommendations/student/${studentId}/latest`
   );
-
   return response.data;
 };
 
-// Delete recommendation
-export const deleteRecommendation = async (recommendationId) => {
-  const response = await api.delete(
-    `/ai-recommendation/delete/${recommendationId}`
-  );
-
+export const getStudentRecommendations = async (studentId) => {
+  const response = await API.get(`/ai-recommendations/student/${studentId}`);
   return response.data;
 };
+
+export const createRecommendation = async (data) => {
+  const response = await API.post("/ai-recommendations/create", data);
+  return response.data;
+};
+
+// 2. Default object export (optional fallback)
+export const aiRecommendationService = {
+  getLatestByStudent,
+  getLatestRecommendation,
+  getStudentRecommendations,
+  createRecommendation
+};
+
+export default aiRecommendationService;

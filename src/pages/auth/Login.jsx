@@ -2,20 +2,25 @@ import { useState } from "react";
 
 import { LogIn, GraduationCap } from "lucide-react";
 
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 
 import { useAuth } from "../../pages/context/AuthContext";
+import { getDashboardPathForRole } from "../../utils/roleRedirect";
 
 import "./Auth.css";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+    () => location.state?.registeredEmail || ""
+  );
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const successMessage = location.state?.message || "";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +31,8 @@ const Login = () => {
       const response = await login(email, password);
 
       if (response?.success) {
-        navigate("/");
+        const userRole = response?.data?.user?.role || response?.user?.role;
+        navigate(getDashboardPathForRole(userRole), { replace: true });
       } else {
         setError(response?.message || "Login failed.");
       }
@@ -47,6 +53,20 @@ const Login = () => {
         <p>Log in to continue your journey.</p>
 
         <form onSubmit={handleSubmit} className="auth-form">
+          {successMessage && (
+            <p
+              style={{
+                color: "#047857",
+                backgroundColor: "#ecfdf5",
+                padding: "0.65rem 0.9rem",
+                borderRadius: "0.65rem",
+                fontSize: "0.9rem",
+                margin: 0
+              }}
+            >
+              {successMessage}
+            </p>
+          )}
           <input
             type="email"
             placeholder="Email address"

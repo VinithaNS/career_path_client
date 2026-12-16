@@ -8,22 +8,29 @@ import {
   Sparkles
 } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   getActiveColleges,
   searchColleges
 } from "../../services/collegeService";
 import CollegeCard from "../../components/cards/CollegeCard";
+import Pagination from "../../components/common/Pagination";
 
 import "./Colleges.css";
 
+const PAGE_SIZE = 9;
+
 const Colleges = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialSearch =
+    searchParams.get("search") || searchParams.get("course") || "";
 
   const [colleges, setColleges] = useState([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [activeState, setActiveState] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +43,9 @@ const Colleges = () => {
         setLoading(true);
         setError("");
 
-        const response = await getActiveColleges();
+        const response = initialSearch.trim()
+          ? await searchColleges(initialSearch.trim())
+          : await getActiveColleges();
 
         if (!isMounted) return;
 
@@ -63,7 +72,7 @@ const Colleges = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [initialSearch]);
 
   const states = useMemo(() => {
     const stateNames = colleges.map((c) => c.state).filter(Boolean);
@@ -72,6 +81,7 @@ const Colleges = () => {
 
   const handleSearch = async (value) => {
     setSearch(value);
+    setCurrentPage(1);
 
     if (!value.trim()) {
       try {
@@ -102,6 +112,11 @@ const Colleges = () => {
     if (activeState === "All") return colleges;
     return colleges.filter((c) => c.state === activeState);
   }, [colleges, activeState]);
+
+  const paginatedColleges = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredColleges.slice(start, start + PAGE_SIZE);
+  }, [filteredColleges, currentPage]);
 
   const handleViewDetails = (id) => navigate(`/colleges/${id}`);
 
@@ -170,7 +185,10 @@ const Colleges = () => {
               type="button"
               key={state}
               className={activeState === state ? "active" : ""}
-              onClick={() => setActiveState(state)}
+              onClick={() => {
+                setActiveState(state);
+                setCurrentPage(1);
+              }}
             >
               {state}
             </button>
@@ -205,15 +223,23 @@ const Colleges = () => {
           </div>
 
           {filteredColleges.length > 0 ? (
-            <div className="colleges-grid">
-              {filteredColleges.map((college) => (
-                <CollegeCard
-                  key={college._id}
-                  college={college}
-                  onViewDetails={handleViewDetails}
-                />
-              ))}
-            </div>
+            <>
+              <div className="colleges-grid">
+                {paginatedColleges.map((college) => (
+                  <CollegeCard
+                    key={college._id}
+                    college={college}
+                    onViewDetails={handleViewDetails}
+                  />
+                ))}
+              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalItems={filteredColleges.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setCurrentPage}
+              />
+            </>
           ) : (
             <div className="colleges-empty">
               <div className="colleges-empty-icon">

@@ -18,7 +18,7 @@ import { getRoadmapByTitle } from "../../services/roadmapService";
 
 import "./CourseDetails.css";
 
-const formatSalary = (val, fallback = "₹3 - ₹8 LPA") => {
+const formatSalary = (val, fallback = "Not specified") => {
   if (!val) return fallback;
   if (typeof val === "string") return val;
   if (typeof val === "object") {

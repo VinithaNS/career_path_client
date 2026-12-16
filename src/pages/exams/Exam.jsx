@@ -9,8 +9,11 @@ import {
   searchGovernmentExams
 } from "../../services/governmentExamService";
 import ExamCard from "../../components/cards/ExamCard";
+import Pagination from "../../components/common/Pagination";
 
 import "./Exams.css";
+
+const PAGE_SIZE = 9;
 
 const Exams = () => {
   const navigate = useNavigate();
@@ -18,6 +21,7 @@ const Exams = () => {
   const [exams, setExams] = useState([]);
   const [search, setSearch] = useState("");
   const [activeType, setActiveType] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
@@ -61,6 +65,7 @@ const Exams = () => {
 
   const handleSearch = async (value) => {
     setSearch(value);
+    setCurrentPage(1);
 
     if (!value.trim()) {
       try {
@@ -87,6 +92,11 @@ const Exams = () => {
     if (activeType === "All") return exams;
     return exams.filter((e) => e.examType === activeType);
   }, [exams, activeType]);
+
+  const paginatedExams = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredExams.slice(start, start + PAGE_SIZE);
+  }, [filteredExams, currentPage]);
 
   const handleViewDetails = (id) => navigate(`/exams/${id}`);
 
@@ -139,7 +149,10 @@ const Exams = () => {
               type="button"
               key={type}
               className={activeType === type ? "active" : ""}
-              onClick={() => setActiveType(type)}
+              onClick={() => {
+                setActiveType(type);
+                setCurrentPage(1);
+              }}
             >
               {type}
             </button>
@@ -171,15 +184,23 @@ const Exams = () => {
         </div>
 
         {filteredExams.length > 0 ? (
-          <div className="exams-grid">
-            {filteredExams.map((exam) => (
-              <ExamCard
-                key={exam._id}
-                exam={exam}
-                onViewDetails={handleViewDetails}
-              />
-            ))}
-          </div>
+          <>
+            <div className="exams-grid">
+              {paginatedExams.map((exam) => (
+                <ExamCard
+                  key={exam._id}
+                  exam={exam}
+                  onViewDetails={handleViewDetails}
+                />
+              ))}
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredExams.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
+          </>
         ) : (
           <div className="exams-empty">
             <h3>No exams found</h3>

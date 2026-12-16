@@ -90,6 +90,22 @@ const AssessmentResult = () => {
           {result.resultStatus} • Passing score: {result.passingScore}%
         </p>
 
+        {result.recommendedStream && (
+          <div
+            style={{
+              margin: "16px auto",
+              padding: "14px 18px",
+              borderRadius: "14px",
+              background: "#eef2ff",
+              border: "1px solid #c7d2fe",
+              color: "#1e1b4b",
+              fontWeight: 700
+            }}
+          >
+            Recommended Path After 10th: {result.recommendedStream}
+          </div>
+        )}
+
         <div className="result-stats-grid">
           <div className="result-stat">
             <span>{result.totalQuestions}</span>

@@ -1,17 +1,24 @@
-// services/assessmentResultService.js
-import api from "./api";
+import API from "../api/axiosInstance";
 
-export const createAssessmentResult = async (attemptId) => {
-  const response = await api.post("/assessment-results/create", { attemptId });
+export const createAssessmentResult = async (resultData) => {
+  const response = await API.post("/assessment-results/create", resultData);
   return response.data;
 };
 
 export const getAssessmentResultById = async (id) => {
-  const response = await api.get(`/assessment-results/${id}`);
+  const response = await API.get(`/assessment-results/${id}`);
   return response.data;
 };
 
-export const getStudentResults = async (studentId) => {
-  const response = await api.get(`/assessment-results/student/${studentId}`);
+export const getResultById = async (id) => {
+  const response = await API.get(`/assessment-results/${id}`);
   return response.data;
 };
+
+export const assessmentResultService = {
+  createAssessmentResult,
+  getAssessmentResultById,
+  getResultById
+};
+
+export default assessmentResultService;

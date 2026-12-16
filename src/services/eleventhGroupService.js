@@ -1,16 +1,30 @@
-import api from "./api";
+import API from "../api/axiosInstance";
 
-export const getActiveEleventhGroups = async () => {
-  const response = await api.get("/eleventh-groups/active");
+export const getAllGroups = async () => {
+  const response = await API.get("/eleventh-groups/all");
   return response.data;
 };
 
-export const getAllEleventhGroups = async () => {
-  const response = await api.get("/eleventh-groups/all");
+export const getActiveEleventhGroups = async () => {
+  const response = await API.get("/eleventh-groups/active");
+  return response.data;
+};
+
+export const getGroupById = async (id) => {
+  const response = await API.get(`/eleventh-groups/${id}`);
   return response.data;
 };
 
 export const getEleventhGroupById = async (id) => {
-  const response = await api.get(`/eleventh-groups/${id}`);
+  const response = await API.get(`/eleventh-groups/${id}`);
   return response.data;
 };
+
+export const eleventhGroupService = {
+  getAllGroups,
+  getActiveEleventhGroups,
+  getGroupById,
+  getEleventhGroupById
+};
+
+export default eleventhGroupService;

@@ -1,0 +1,333 @@
+.degree-portal-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.degree-hero-banner {
+  position: relative;
+  background: linear-gradient(135deg, #31105c 0%, #1e1b4b 100%);
+  border-radius: 1.5rem;
+  padding: 3rem 2.5rem;
+  color: white;
+  overflow: hidden;
+  box-shadow: 0 10px 25px -5px rgba(49, 16, 92, 0.2);
+  margin-bottom: 2.5rem;
+}
+
+.degree-hero-glow {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 250px;
+  height: 250px;
+  background: rgba(147, 51, 234, 0.25);
+  border-radius: 50%;
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.degree-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: #e9d5ff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.degree-hero-title {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.degree-hero-subtitle {
+  font-size: 1rem;
+  color: #d1d5db;
+  line-height: 1.6;
+}
+
+.degree-search-wrapper {
+  position: relative;
+  max-width: 600px;
+}
+
+.degree-search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+}
+
+.degree-search-input {
+  width: 100%;
+  padding: 0.85rem 1rem 0.85rem 3rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1rem;
+  color: white;
+  font-size: 0.95rem;
+  outline: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.degree-search-input::placeholder {
+  color: #9ca3af;
+}
+
+.degree-search-input:focus {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+.degree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1.75rem;
+}
+
+.degree-card {
+  background: white;
+  border: 1px solid #f3f4f6;
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.02),
+    0 2px 4px -1px rgba(0, 0, 0, 0.01);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.degree-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.08),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: #e9d5ff;
+}
+
+.degree-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.degree-code-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #7c3aed;
+  background: #f5f3ff;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.degree-type-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.degree-card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+}
+
+.degree-card-desc {
+  font-size: 0.875rem;
+  color: #4b5563;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.degree-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.degree-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.degree-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.degree-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #7c3aed;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.degree-explore-btn:hover {
+  transform: translateX(4px);
+  color: #6d28d9;
+}
+
+/* Detail View Layout */
+.degree-detail-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.degree-back-nav,
+.degree-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4b5563;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 1.5rem;
+}
+
+.degree-back-nav:hover,
+.degree-back-btn:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.degree-detail-hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #31105c 100%);
+  border-radius: 1.5rem;
+  padding: 2.5rem;
+  color: white;
+  box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.2);
+}
+
+.degree-code-pill,
+.degree-type-pill,
+.degree-duration-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  text-transform: uppercase;
+}
+
+.degree-code-pill {
+  background: rgba(168, 85, 247, 0.3);
+  color: #e9d5ff;
+}
+.degree-type-pill {
+  background: rgba(16, 185, 129, 0.3);
+  color: #d1fae5;
+}
+.degree-duration-pill {
+  background: rgba(59, 130, 246, 0.3);
+  color: #dbeafe;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.degree-detail-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+}
+
+.degree-detail-desc {
+  font-size: 1rem;
+  color: #d1d5db;
+  line-height: 1.6;
+  max-width: 800px;
+}
+
+.degree-salary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.9rem;
+}
+
+.degree-info-card {
+  background: white;
+  border: 1px solid #f3f4f6;
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+}
+
+.degree-loading-box,
+.degree-error-box,
+.degree-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: 1rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -28,85 +28,84 @@ const Home = () => {
     exams: 0
   });
 
-  const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchHomeData = async (isMounted = true) => {
-    try {
-      setLoading(true);
-      setError("");
+  const loadHomeData = async () => {
+    const response = await getHomeData();
+    const dataPayload = response?.data || response;
 
-      const response = await getHomeData();
-
-      if (!isMounted) return;
-
-      if (response?.success && response?.data?.stats) {
-        setStats({
-          careers: response.data.stats.careers ?? 0,
-          colleges: response.data.stats.colleges ?? 0,
-          exams: response.data.stats.exams ?? 0
-        });
-      } else {
-        setError(response?.message || "Failed to load platform data.");
-      }
-    } catch (err) {
-      if (!isMounted) return;
-      setError(
-        err?.response?.data?.message ||
-          "Unable to connect to the server. Please check your backend connection."
-      );
-    } finally {
-      if (isMounted) {
-        setLoading(false);
-      }
+    if (dataPayload?.stats) {
+      return {
+        careers: dataPayload.stats.careers ?? 0,
+        colleges: dataPayload.stats.colleges ?? 0,
+        exams: dataPayload.stats.exams ?? 0
+      };
     }
+
+    return {
+      careers: dataPayload?.careersCount ?? 0,
+      colleges: dataPayload?.collegesCount ?? 0,
+      exams: dataPayload?.examsCount ?? 0
+    };
+  };
+
+  const handleRetry = () => {
+    setStatsLoading(true);
+    setError("");
+    loadHomeData()
+      .then((nextStats) => setStats(nextStats))
+      .catch((err) => {
+        setError(
+          err?.response?.data?.message ||
+            "Unable to connect to the server. Please check your backend connection."
+        );
+      })
+      .finally(() => setStatsLoading(false));
   };
 
   useEffect(() => {
     let isMounted = true;
-    fetchHomeData(isMounted);
+    loadHomeData()
+      .then((nextStats) => {
+        if (isMounted) setStats(nextStats);
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setError(
+            err?.response?.data?.message ||
+              "Unable to connect to the server. Please check your backend connection."
+          );
+        }
+      })
+      .finally(() => {
+        if (isMounted) setStatsLoading(false);
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  if (loading) {
-    return (
-      <section className="page">
-        <div className="home-loading">
-          <div className="loading-spinner"></div>
-          <h3>Loading CareerPath...</h3>
-          <p>Preparing careers, courses, and educational pathways...</p>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section className="page">
-        <div className="home-error">
+  return (
+    <section className="page">
+      {error && (
+        <div className="home-error" style={{ marginBottom: "1rem" }}>
           <div className="error-icon">
-            <RefreshCw size={32} />
+            <RefreshCw size={24} />
           </div>
-          <h3>Unable to Load Content</h3>
+          <h3>Unable to Load Live Stats</h3>
           <p>{error}</p>
           <button
             type="button"
             className="btn-primary"
-            onClick={() => fetchHomeData(true)}
+            onClick={handleRetry}
           >
             Try Again
             <RefreshCw size={18} />
           </button>
         </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="page">
+      )}
       {/* =====================================================
           HERO SECTION
       ===================================================== */}
@@ -152,7 +151,7 @@ const Home = () => {
                 <Briefcase size={22} />
               </div>
               <div className="stat-info">
-                <h4>{stats.careers}+</h4>
+                <h4>{statsLoading ? "..." : `${stats.careers}+`}</h4>
                 <p>Career Options</p>
               </div>
             </Link>
@@ -162,7 +161,7 @@ const Home = () => {
                 <Building2 size={22} />
               </div>
               <div className="stat-info">
-                <h4>{stats.colleges}+</h4>
+                <h4>{statsLoading ? "..." : `${stats.colleges}+`}</h4>
                 <p>Top Colleges</p>
               </div>
             </Link>
@@ -172,7 +171,7 @@ const Home = () => {
                 <ClipboardList size={22} />
               </div>
               <div className="stat-info">
-                <h4>{stats.exams}+</h4>
+                <h4>{statsLoading ? "..." : `${stats.exams}+`}</h4>
                 <p>Exams Covered</p>
               </div>
             </Link>

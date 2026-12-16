@@ -1,7 +1,17 @@
+const safeParse = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 export const getCurrentStudentId = () => {
-  const stored = localStorage.getItem("studentProfile");
-  const profile = stored ? JSON.parse(stored) : null;
-  return profile?._id || null;
+  const profile = safeParse("studentProfile");
+  if (profile?._id) return profile._id;
+  const user = safeParse("user");
+  return user?.id || user?._id || null;
 };
 
 export const isLoggedIn = () => {

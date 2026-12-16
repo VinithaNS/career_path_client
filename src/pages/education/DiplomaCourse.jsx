@@ -91,9 +91,7 @@ const DiplomaCourse = () => {
             <span>Back to Home</span>
           </button>
 
-          <div className="education-icon">
-            <Wrench size={30} />
-          </div>
+          <div className="education-icon">{/* <Wrench size={30} /> */}</div>
           <span className="education-label">
             POST 10TH VOCATIONAL & TECHNICAL PATHS
           </span>

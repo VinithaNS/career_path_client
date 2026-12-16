@@ -1,545 +1,788 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useContext, useEffect, useRef } from "react";
 
-import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 
-import {
-  User,
-  LogOut,
-  Menu,
-  X,
-  ChevronDown,
-  GraduationCap,
-  Wrench,
-  Building2,
-  BookOpen,
-  Briefcase,
-  Map,
-  ClipboardList,
-  Brain,
-  Bot,
-  FolderOpen
-} from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
+import { getDashboardPathForRole } from "../../utils/roleRedirect";
 
-import { useAuth } from "../../pages/context/AuthContext";
-
-import CareerLogo from "./CareerLogo";
 import "./Navbar.css";
+export default function Navbar() {
+  const { user, logout } = useContext(AuthContext) || {};
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopMenu, setDesktopMenu] = useState(null);
+  const [mobileSubmenu, setMobileSubmenu] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
 
-const Navbar = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const navRef = useRef(null);
   const location = useLocation();
 
-  const [activeDropdown, setActiveDropdown] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navRef = useRef(null);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
-
-  // Veliya click pannum pothu desktop dropdown close aagum
   useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (navRef.current && !navRef.current.contains(e.target)) {
-        setActiveDropdown(null);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Route maari navigate aagum pothu dropdown mattrum drawer close aagum
   useEffect(() => {
-    setActiveDropdown(null);
     setMobileMenuOpen(false);
-    document.body.style.overflow = "unset";
+    setDesktopMenu(null);
+    setMobileSubmenu(null);
   }, [location.pathname]);
 
-  // Mobile menu open la irukum pothu background scroll lock seiyya
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen((prev) => {
-      const nextState = !prev;
-      document.body.style.overflow = nextState ? "hidden" : "unset";
-      return nextState;
-    });
-  };
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setDesktopMenu(null);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setDesktopMenu(null);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-    document.body.style.overflow = "unset";
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "unset";
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [mobileMenuOpen]);
+
+  const menuData = {
+    streams: {
+      title: "Streams & Diplomas",
+      headerTag: "POST-10TH PATHWAYS",
+      items: [
+        {
+          to: "/eleventh-groups",
+          label: "11th & 12th Grade Streams",
+          desc: "Bio-Maths, Computer Science, Pure Science & Commerce",
+          icon: "🎒",
+          badge: "Popular"
+        },
+        {
+          to: "/diploma-courses",
+          label: "Polytechnic Diploma Courses",
+          desc: "Applied Engineering and Lateral Entry pathways",
+          icon: "⚙️"
+        }
+      ]
+    },
+    degrees: {
+      title: "Colleges & Degrees",
+      headerTag: "HIGHER EDUCATION",
+      items: [
+        {
+          to: "/education",
+          label: "All Degree Programs",
+          desc: "Undergraduate degrees, durations & eligibility",
+          icon: "🎓",
+          badge: "Degrees"
+        },
+        {
+          to: "/colleges",
+          label: "Colleges Directory",
+          desc: "Government, autonomous, and affiliated institutions",
+          icon: "🏛️"
+        },
+        {
+          to: "/departments",
+          label: "Academic Departments",
+          desc: "Engineering, medical, and applied science domains",
+          icon: "🏢"
+        }
+      ]
+    },
+    careers: {
+      title: "Career Hub & Roadmaps",
+      headerTag: "CAREER & ROADMAPS",
+      items: [
+        {
+          to: "/careers",
+          label: "Explore Careers",
+          desc: "Requirements, job roles, salary ranges, and market scope",
+          icon: "💼",
+          badge: "500+ Roles"
+        },
+        {
+          to: "/roadmap",
+          label: "Career Roadmaps",
+          desc: "Structured learning milestones and preparation stages",
+          icon: "🗺️"
+        },
+        {
+          to: "/top-companies",
+          label: "Hiring Companies",
+          desc: "Top recruiters and industry leaders",
+          icon: "🏢"
+        }
+      ]
+    }
   };
 
   return (
-    <header className="navbar" ref={navRef}>
-      <div className="navbar-container">
-        {/* Pudhiya Unique CareerPath Logo & Brand Section */}
-        <Link to="/" className="brand" onClick={closeMobileMenu}>
-          <div className="brand-mark-clean">
-            <CareerLogo size={42} />
-          </div>
-          <div className="brand-text-wrap">
-            <span className="brand-name">CareerPath</span>
-            <span className="brand-tag">Guiding Your Future</span>
-          </div>
-        </Link>
+    <>
+      {/* Lavender Aesthetic Navbar */}
+      <header
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+          scrolled
+            ? "bg-[#f5eefd]/95 backdrop-blur-md shadow-md shadow-purple-900/5 border-b border-[#e5d4f7]"
+            : "bg-[#faf5ff] border-b border-[#eee1fc]"
+        }`}
+      >
+        <div
+          ref={navRef}
+          className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4"
+        >
+          {/* Logo with Soft Lavender Gradient */}
+          <Link
+            to="/"
+            className="flex items-center gap-3 select-none flex-shrink-0 group"
+          >
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-500 flex items-center justify-center text-white shadow-md shadow-purple-500/25 group-hover:scale-105 transition-transform duration-200">
+              <svg
+                className="w-5 h-5 transform group-hover:rotate-6 transition-transform duration-300"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </div>
+            <div className="flex flex-col whitespace-nowrap">
+              <span className="text-xl font-black tracking-tight text-[#3b0764] leading-none">
+                Career<span className="text-purple-600">Path</span>
+              </span>
+              <span className="text-[9px] font-bold text-purple-400 tracking-widest uppercase mt-1">
+                Guidance Portal
+              </span>
+            </div>
+          </Link>
 
-        {/* Desktop Categorized Navigation */}
-        <nav className="nav-links">
-          <NavLink to="/" end className="nav-item-link">
-            Home
-          </NavLink>
-
-          {/* 1. Post-10th Pathways */}
-          <div className="nav-dropdown-wrapper">
-            <button
-              type="button"
-              className={`nav-dropdown-trigger ${
-                ["/eleventh-groups", "/diploma-courses"].some((p) =>
-                  location.pathname.startsWith(p)
-                )
-                  ? "active"
-                  : ""
-              }`}
-              onClick={() =>
-                setActiveDropdown((prev) =>
-                  prev === "pathways" ? null : "pathways"
-                )
+          {/* Desktop Single-Line Lavender Navigation */}
+          <nav className="hidden xl:flex items-center gap-1.5 font-bold text-[13px] text-[#4c1d95] whitespace-nowrap flex-shrink-0">
+            <NavLink
+              to="/"
+              className={({ isActive }) =>
+                `px-3.5 py-2 rounded-xl transition whitespace-nowrap ${
+                  isActive
+                    ? "text-purple-800 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`
               }
             >
-              <span>10th Next Steps</span>
-              <ChevronDown
-                size={14}
-                className={`chevron ${activeDropdown === "pathways" ? "rotate" : ""}`}
-              />
-            </button>
+              Home
+            </NavLink>
 
-            {activeDropdown === "pathways" && (
-              <div className="dropdown-menu">
-                <Link to="/eleventh-groups" className="dropdown-item">
-                  <div className="dropdown-icon purple">
-                    <GraduationCap size={18} />
-                  </div>
-                  <div>
-                    <strong>11th & 12th Streams</strong>
-                    <p>Bio-Maths, CS, Commerce & Arts</p>
-                  </div>
-                </Link>
-                <Link to="/diploma-courses" className="dropdown-item">
-                  <div className="dropdown-icon pink">
-                    <Wrench size={18} />
-                  </div>
-                  <div>
-                    <strong>Polytechnic Diplomas</strong>
-                    <p>3-Year technical hands-on routes</p>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* 2. Colleges & Degrees */}
-          <div className="nav-dropdown-wrapper">
-            <button
-              type="button"
-              className={`nav-dropdown-trigger ${
-                ["/departments", "/education", "/colleges"].some((p) =>
-                  location.pathname.startsWith(p)
-                )
-                  ? "active"
-                  : ""
-              }`}
-              onClick={() =>
-                setActiveDropdown((prev) =>
-                  prev === "colleges" ? null : "colleges"
-                )
-              }
-            >
-              <span>Colleges & Degrees</span>
-              <ChevronDown
-                size={14}
-                className={`chevron ${activeDropdown === "colleges" ? "rotate" : ""}`}
-              />
-            </button>
-
-            {activeDropdown === "colleges" && (
-              <div className="dropdown-menu">
-                <Link to="/departments" className="dropdown-item">
-                  <div className="dropdown-icon purple">
-                    <Building2 size={18} />
-                  </div>
-                  <div>
-                    <strong>College Departments</strong>
-                    <p>B.E, B.Tech, Arts & Science departments</p>
-                  </div>
-                </Link>
-                <Link to="/education" className="dropdown-item">
-                  <div className="dropdown-icon green">
-                    <BookOpen size={18} />
-                  </div>
-                  <div>
-                    <strong>Degree Programs</strong>
-                    <p>Undergraduate degree courses & eligibility</p>
-                  </div>
-                </Link>
-                <Link to="/colleges" className="dropdown-item">
-                  <div className="dropdown-icon orange">
-                    <Building2 size={18} />
-                  </div>
-                  <div>
-                    <strong>Top Colleges</strong>
-                    <p>Compare colleges, rankings & fees</p>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* 3. Career Hub */}
-          <div className="nav-dropdown-wrapper">
-            <button
-              type="button"
-              className={`nav-dropdown-trigger ${
-                ["/careers", "/roadmap", "/exams"].some((p) =>
-                  location.pathname.startsWith(p)
-                )
-                  ? "active"
-                  : ""
-              }`}
-              onClick={() =>
-                setActiveDropdown((prev) =>
-                  prev === "careers" ? null : "careers"
-                )
-              }
-            >
-              <span>Career Hub</span>
-              <ChevronDown
-                size={14}
-                className={`chevron ${activeDropdown === "careers" ? "rotate" : ""}`}
-              />
-            </button>
-
-            {activeDropdown === "careers" && (
-              <div className="dropdown-menu">
-                <Link to="/careers" className="dropdown-item">
-                  <div className="dropdown-icon blue">
-                    <Briefcase size={18} />
-                  </div>
-                  <div>
-                    <strong>Explore Careers</strong>
-                    <p>500+ career roles, salaries & scope</p>
-                  </div>
-                </Link>
-                <Link to="/roadmap" className="dropdown-item">
-                  <div className="dropdown-icon purple">
-                    <Map size={18} />
-                  </div>
-                  <div>
-                    <strong>Career Roadmaps</strong>
-                    <p>Milestones from school to job readiness</p>
-                  </div>
-                </Link>
-                <Link to="/exams" className="dropdown-item">
-                  <div className="dropdown-icon orange">
-                    <ClipboardList size={18} />
-                  </div>
-                  <div>
-                    <strong>Competitive & Govt Exams</strong>
-                    <p>Entrance eligibilities and patterns</p>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* 4. Prep & Tools */}
-          <div className="nav-dropdown-wrapper">
-            <button
-              type="button"
-              className={`nav-dropdown-trigger ${
-                ["/assessments", "/ai-tools", "/resources"].some((p) =>
-                  location.pathname.startsWith(p)
-                )
-                  ? "active"
-                  : ""
-              }`}
-              onClick={() =>
-                setActiveDropdown((prev) => (prev === "tools" ? null : "tools"))
-              }
-            >
-              <span>Prep & Tools</span>
-              <ChevronDown
-                size={14}
-                className={`chevron ${activeDropdown === "tools" ? "rotate" : ""}`}
-              />
-            </button>
-
-            {activeDropdown === "tools" && (
-              <div className="dropdown-menu">
-                <Link to="/assessments" className="dropdown-item">
-                  <div className="dropdown-icon pink">
-                    <Brain size={18} />
-                  </div>
-                  <div>
-                    <strong>Skill Assessments</strong>
-                    <p>Test aptitude, interests & core strengths</p>
-                  </div>
-                </Link>
-                <Link to="/ai-tools" className="dropdown-item">
-                  <div className="dropdown-icon purple">
-                    <Bot size={18} />
-                  </div>
-                  <div>
-                    <strong>AI Guidance</strong>
-                    <p>Smart conversational assistant</p>
-                  </div>
-                </Link>
-                <Link to="/resources" className="dropdown-item">
-                  <div className="dropdown-icon green">
-                    <FolderOpen size={18} />
-                  </div>
-                  <div>
-                    <strong>Learning Resources</strong>
-                    <p>Curated guides, videos & materials</p>
-                  </div>
-                </Link>
-              </div>
-            )}
-          </div>
-        </nav>
-
-        {/* Desktop Profile / Auth Section */}
-        <div className="nav-right desktop-auth">
-          {user ? (
-            <div className="user-profile-actions">
-              <Link to="/profile" className="profile-pill">
-                <User size={15} />
-                <span>{user.firstName || "Profile"}</span>
-              </Link>
+            {/* Dropdown 1: Streams & Diplomas */}
+            <div className="relative">
               <button
                 type="button"
-                className="logout-button"
-                onClick={handleLogout}
-                title="Logout"
+                onClick={() =>
+                  setDesktopMenu(desktopMenu === "streams" ? null : "streams")
+                }
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
+                  desktopMenu === "streams"
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`}
               >
-                <LogOut size={16} />
+                <span>Streams & Diplomas</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    desktopMenu === "streams"
+                      ? "rotate-180 text-purple-700"
+                      : "text-purple-400"
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
               </button>
+
+              {desktopMenu === "streams" && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-80 bg-white rounded-2xl shadow-xl shadow-purple-900/10 border border-purple-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-purple-100 rotate-45" />
+
+                  <div className="px-3 pt-2 pb-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-purple-600">
+                      {menuData.streams.headerTag}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {menuData.streams.items.map((item, idx) => (
+                      <Link
+                        key={idx}
+                        to={item.to}
+                        onClick={() => setDesktopMenu(null)}
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-purple-50 transition group"
+                      >
+                        <span className="text-lg p-1.5 bg-purple-50/70 border border-purple-100 rounded-lg group-hover:scale-105 transition-transform">
+                          {item.icon}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-slate-800 group-hover:text-purple-700 truncate">
+                              {item.label}
+                            </span>
+                            {item.badge && (
+                              <span className="text-[9px] bg-purple-100 text-purple-700 font-extrabold px-1.5 py-0.5 rounded">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Dropdown 2: Colleges & Degrees */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() =>
+                  setDesktopMenu(desktopMenu === "degrees" ? null : "degrees")
+                }
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
+                  desktopMenu === "degrees"
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`}
+              >
+                <span>Colleges & Degrees</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    desktopMenu === "degrees"
+                      ? "rotate-180 text-purple-700"
+                      : "text-purple-400"
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {desktopMenu === "degrees" && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-80 bg-white rounded-2xl shadow-xl shadow-purple-900/10 border border-purple-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-purple-100 rotate-45" />
+
+                  <div className="px-3 pt-2 pb-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-purple-600">
+                      {menuData.degrees.headerTag}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {menuData.degrees.items.map((item, idx) => (
+                      <Link
+                        key={idx}
+                        to={item.to}
+                        onClick={() => setDesktopMenu(null)}
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-purple-50 transition group"
+                      >
+                        <span className="text-lg p-1.5 bg-purple-50/70 border border-purple-100 rounded-lg group-hover:scale-105 transition-transform">
+                          {item.icon}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-slate-800 group-hover:text-purple-700 truncate">
+                              {item.label}
+                            </span>
+                            {item.badge && (
+                              <span className="text-[9px] bg-purple-100 text-purple-700 font-extrabold px-1.5 py-0.5 rounded">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Dropdown 3: Career Hub */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() =>
+                  setDesktopMenu(desktopMenu === "careers" ? null : "careers")
+                }
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition cursor-pointer whitespace-nowrap ${
+                  desktopMenu === "careers"
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`}
+              >
+                <span>Career Hub</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    desktopMenu === "careers"
+                      ? "rotate-180 text-purple-700"
+                      : "text-purple-400"
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {desktopMenu === "careers" && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-80 bg-white rounded-2xl shadow-xl shadow-purple-900/10 border border-purple-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-t border-l border-purple-100 rotate-45" />
+
+                  <div className="px-3 pt-2 pb-1.5">
+                    <p className="text-[10px] font-black uppercase tracking-wider text-purple-600">
+                      {menuData.careers.headerTag}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    {menuData.careers.items.map((item, idx) => (
+                      <Link
+                        key={idx}
+                        to={item.to}
+                        onClick={() => setDesktopMenu(null)}
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-purple-50 transition group"
+                      >
+                        <span className="text-lg p-1.5 bg-purple-50/70 border border-purple-100 rounded-lg group-hover:scale-105 transition-transform">
+                          {item.icon}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-slate-800 group-hover:text-purple-700 truncate">
+                              {item.label}
+                            </span>
+                            {item.badge && (
+                              <span className="text-[9px] bg-purple-100 text-purple-700 font-extrabold px-1.5 py-0.5 rounded">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <NavLink
+              to="/exams"
+              className={({ isActive }) =>
+                `px-3.5 py-2 rounded-xl transition whitespace-nowrap ${
+                  isActive
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`
+              }
+            >
+              Govt Exams
+            </NavLink>
+
+            <NavLink
+              to="/assessments"
+              className={({ isActive }) =>
+                `px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 whitespace-nowrap ${
+                  isActive
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`
+              }
+            >
+              <span>Assessments</span>
+              <span className="text-[9px] bg-purple-600 text-white font-extrabold px-1.5 py-0.5 rounded-full shadow-sm">
+                AI
+              </span>
+            </NavLink>
+
+            <NavLink
+              to="/resources"
+              className={({ isActive }) =>
+                `px-3.5 py-2 rounded-xl transition whitespace-nowrap ${
+                  isActive
+                    ? "text-purple-900 bg-purple-200/75 shadow-sm"
+                    : "hover:text-purple-900 hover:bg-purple-100/70"
+                }`
+              }
+            >
+              Resources
+            </NavLink>
+          </nav>
+
+          {/* Desktop Auth Controls */}
+          <div className="hidden xl:flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap">
+            {user ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  to={getDashboardPathForRole(user.role)}
+                  className="py-1.5 px-3 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 py-1.5 px-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition"
+                >
+                  <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[11px] uppercase font-bold">
+                    {user.firstName ? user.firstName[0] : "U"}
+                  </div>
+                  <span>{user.firstName || "Profile"}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="text-xs font-bold text-red-600 hover:text-red-700 px-2 py-1.5 cursor-pointer transition"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="px-4 py-2 text-xs font-bold text-[#4c1d95] hover:bg-purple-100/70 rounded-xl transition"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-md shadow-purple-500/20 transition"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Hamburger Trigger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="xl:hidden p-2 rounded-xl bg-purple-100 border border-purple-200 text-purple-800 hover:bg-purple-200 transition cursor-pointer"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {/* ========================================================
+          MOBILE DRAWER & SUBMENU TRANSITIONS
+          ======================================================== */}
+      {mobileMenuOpen && (
+        <div
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 bg-purple-950/40 backdrop-blur-sm z-50 xl:hidden transition-opacity"
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 right-0 h-full w-[85%] max-w-sm bg-[#faf5ff] text-slate-800 z-50 shadow-2xl flex flex-col justify-between transform transition-transform duration-250 ease-out xl:hidden ${
+          mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="h-16 px-5 border-b border-purple-100 flex items-center justify-between bg-white">
+          {mobileSubmenu ? (
+            <button
+              type="button"
+              onClick={() => setMobileSubmenu(null)}
+              className="flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 cursor-pointer"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              <span>Back to Menu</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold text-xs">
+                CP
+              </div>
+              <span className="font-bold text-[#3b0764] text-base">
+                Navigation
+              </span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="p-1.5 rounded-lg text-purple-400 hover:text-purple-700 hover:bg-purple-100 transition cursor-pointer"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* Drawer Content */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+          {mobileSubmenu ? (
+            <div className="space-y-2">
+              <div className="px-1 py-1">
+                <h3 className="text-sm font-extrabold text-[#3b0764]">
+                  {menuData[mobileSubmenu].title}
+                </h3>
+              </div>
+              {menuData[mobileSubmenu].items.map((item, idx) => (
+                <Link
+                  key={idx}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-white border border-purple-100 hover:bg-purple-50 transition"
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-bold text-slate-800 truncate">
+                      {item.label}
+                    </div>
+                    <div className="text-[11px] text-slate-500 truncate">
+                      {item.desc}
+                    </div>
+                  </div>
+                </Link>
+              ))}
             </div>
           ) : (
-            <div className="auth-buttons">
-              <Link to="/login" className="login-link">
-                Log In
-              </Link>
-              <Link to="/register" className="register-button">
-                Sign Up
-              </Link>
+            <div className="space-y-1.5">
+              <NavLink
+                to="/"
+                className={({ isActive }) =>
+                  `flex items-center justify-between p-3 rounded-xl text-sm font-bold transition ${
+                    isActive
+                      ? "bg-purple-200/70 text-purple-900"
+                      : "text-[#4c1d95] hover:bg-purple-100/50"
+                  }`
+                }
+              >
+                <span>🏠 Home</span>
+                <span className="text-purple-300">→</span>
+              </NavLink>
+
+              <button
+                type="button"
+                onClick={() => setMobileSubmenu("streams")}
+                className="w-full flex items-center justify-between p-3 rounded-xl text-sm font-bold text-[#4c1d95] hover:bg-purple-100/50 cursor-pointer"
+              >
+                <span>🎒 Streams & Diplomas</span>
+                <span className="text-xs text-purple-600 font-extrabold">
+                  Explore →
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileSubmenu("degrees")}
+                className="w-full flex items-center justify-between p-3 rounded-xl text-sm font-bold text-[#4c1d95] hover:bg-purple-100/50 cursor-pointer"
+              >
+                <span>🎓 Colleges & Degrees</span>
+                <span className="text-xs text-purple-600 font-extrabold">
+                  Explore →
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileSubmenu("careers")}
+                className="w-full flex items-center justify-between p-3 rounded-xl text-sm font-bold text-[#4c1d95] hover:bg-purple-100/50 cursor-pointer"
+              >
+                <span>💼 Career Hub</span>
+                <span className="text-xs text-purple-600 font-extrabold">
+                  Explore →
+                </span>
+              </button>
+
+              <div className="my-2 border-t border-purple-200/60" />
+
+              <NavLink
+                to="/exams"
+                className={({ isActive }) =>
+                  `flex items-center justify-between p-3 rounded-xl text-sm font-bold transition ${
+                    isActive
+                      ? "bg-purple-200/70 text-purple-900"
+                      : "text-[#4c1d95] hover:bg-purple-100/50"
+                  }`
+                }
+              >
+                <span>📝 Govt Exams</span>
+                <span className="text-purple-300">→</span>
+              </NavLink>
+
+              <NavLink
+                to="/assessments"
+                className={({ isActive }) =>
+                  `flex items-center justify-between p-3 rounded-xl text-sm font-bold transition ${
+                    isActive
+                      ? "bg-purple-200/70 text-purple-900"
+                      : "text-[#4c1d95] hover:bg-purple-100/50"
+                  }`
+                }
+              >
+                <span>🧠 Skill Assessments</span>
+                <span className="text-[10px] bg-purple-600 text-white font-extrabold px-1.5 py-0.5 rounded-full">
+                  AI
+                </span>
+              </NavLink>
+
+              <NavLink
+                to="/resources"
+                className={({ isActive }) =>
+                  `flex items-center justify-between p-3 rounded-xl text-sm font-bold transition ${
+                    isActive
+                      ? "bg-purple-200/70 text-purple-900"
+                      : "text-[#4c1d95] hover:bg-purple-100/50"
+                  }`
+                }
+              >
+                <span>📚 Study Resources</span>
+                <span className="text-purple-300">→</span>
+              </NavLink>
             </div>
           )}
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <button
-          type="button"
-          className="mobile-menu-toggle"
-          onClick={toggleMobileMenu}
-          aria-label="Toggle navigation"
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
-
-      {/* Mobile Dark Backdrop Overlay */}
-      {mobileMenuOpen && (
-        <div className="mobile-overlay" onClick={closeMobileMenu} />
-      )}
-
-      {/* Slide-over Mobile Drawer */}
-      <div className={`mobile-nav-drawer ${mobileMenuOpen ? "open" : ""}`}>
-        <div className="mobile-drawer-header">
-          <div className="brand">
-            <div className="brand-mark-clean">
-              <CareerLogo size={36} />
-            </div>
-            <div className="brand-text-wrap">
-              <span className="brand-name">CareerPath</span>
-              <span className="brand-tag">Guiding Your Future</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="mobile-close-btn"
-            onClick={closeMobileMenu}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="mobile-drawer-body">
-          <NavLink
-            to="/"
-            end
-            className="mobile-nav-link"
-            onClick={closeMobileMenu}
-          >
-            Home
-          </NavLink>
-
-          <div className="mobile-group">
-            <span className="mobile-group-title">10th Next Steps</span>
-            <Link
-              to="/eleventh-groups"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <GraduationCap size={17} className="icon-purple" />
-              <span>11th & 12th Streams</span>
-            </Link>
-            <Link
-              to="/diploma-courses"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Wrench size={17} className="icon-pink" />
-              <span>Polytechnic Diplomas</span>
-            </Link>
-          </div>
-
-          <div className="mobile-group">
-            <span className="mobile-group-title">Colleges & Degrees</span>
-            <Link
-              to="/departments"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Building2 size={17} className="icon-purple" />
-              <span>College Departments</span>
-            </Link>
-            <Link
-              to="/education"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <BookOpen size={17} className="icon-green" />
-              <span>Degree Programs</span>
-            </Link>
-            <Link
-              to="/colleges"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Building2 size={17} className="icon-orange" />
-              <span>Top Colleges</span>
-            </Link>
-          </div>
-
-          <div className="mobile-group">
-            <span className="mobile-group-title">Career Hub</span>
-            <Link
-              to="/careers"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Briefcase size={17} className="icon-blue" />
-              <span>Explore Careers</span>
-            </Link>
-            <Link
-              to="/roadmap"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Map size={17} className="icon-purple" />
-              <span>Step-by-Step Roadmaps</span>
-            </Link>
-            <Link
-              to="/exams"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <ClipboardList size={17} className="icon-orange" />
-              <span>Competitive & Govt Exams</span>
-            </Link>
-          </div>
-
-          <div className="mobile-group">
-            <span className="mobile-group-title">Prep & Tools</span>
-            <Link
-              to="/assessments"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Brain size={17} className="icon-pink" />
-              <span>Skill Assessments</span>
-            </Link>
-            <Link
-              to="/ai-tools"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <Bot size={17} className="icon-purple" />
-              <span>AI Guidance</span>
-            </Link>
-            <Link
-              to="/resources"
-              className="mobile-sub-link"
-              onClick={closeMobileMenu}
-            >
-              <FolderOpen size={17} className="icon-green" />
-              <span>Study Resources</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Mobile Drawer Auth Footer */}
-        <div className="mobile-drawer-footer">
+        {/* Drawer Footer Profile Area */}
+        <div className="p-4 border-t border-purple-100 bg-white">
           {user ? (
-            <div className="mobile-user-card">
-              <Link
-                to="/profile"
-                className="mobile-user-info"
-                onClick={closeMobileMenu}
-              >
-                <div className="mobile-user-avatar">
-                  <User size={18} />
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-xs uppercase">
+                  {user.firstName ? user.firstName[0] : "U"}
                 </div>
-                <div>
-                  <strong>{user.firstName || "Account"}</strong>
-                  <span>{user.email || "View Profile"}</span>
+                <div className="overflow-hidden">
+                  <div className="text-xs font-bold text-slate-900 truncate">
+                    {user.firstName
+                      ? `${user.firstName} ${user.lastName || ""}`
+                      : "Student Profile"}
+                  </div>
+                  <div className="text-[11px] text-slate-500 truncate">
+                    {user.email}
+                  </div>
                 </div>
-              </Link>
-              <button
-                type="button"
-                className="mobile-logout-btn"
-                onClick={() => {
-                  closeMobileMenu();
-                  handleLogout();
-                }}
-              >
-                <LogOut size={16} />
-              </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Link
+                  to={getDashboardPathForRole(user.role)}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2 text-center rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2 text-center rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold hover:bg-indigo-100 transition"
+                >
+                  Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    logout();
+                  }}
+                  className="py-2 text-center rounded-lg border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50 transition cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="mobile-auth-grid">
+            <div className="grid grid-cols-2 gap-2">
               <Link
                 to="/login"
-                className="mobile-login-btn"
-                onClick={closeMobileMenu}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-center rounded-lg border border-purple-200 bg-purple-50 text-[#4c1d95] text-xs font-bold hover:bg-purple-100 transition"
               >
                 Log In
               </Link>
               <Link
                 to="/register"
-                className="mobile-register-btn"
-                onClick={closeMobileMenu}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-center rounded-lg bg-purple-600 text-white text-xs font-bold hover:bg-purple-700 transition"
               >
                 Sign Up
               </Link>
             </div>
           )}
         </div>
-      </div>
-    </header>
+      </aside>
+    </>
   );
-};
-
-export default Navbar;
+}

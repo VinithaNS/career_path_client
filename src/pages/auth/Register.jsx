@@ -36,11 +36,13 @@ const Register = () => {
       const response = await register(form);
 
       if (response?.success) {
-        if (response.data.user.role === "student") {
-          navigate("/complete-profile");
-        } else {
-          navigate("/");
-        }
+        navigate("/login", {
+          replace: true,
+          state: {
+            registeredEmail: form.email,
+            message: "Registration completed! Please log in."
+          }
+        });
       } else {
         setError(response?.message || "Registration failed.");
       }

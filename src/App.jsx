@@ -1,23 +1,30 @@
-import { BrowserRouter } from "react-router-dom";
-
-import { AuthProvider } from "../src/pages/context/AuthContext";
-
-import "./App.css";
+import { BrowserRouter as Router, useLocation } from "react-router-dom";
 
 import AppRoutes from "./routes/AppRoutes";
 import Footer from "./components/common/Footer";
 import Navbar from "./components/common/Navbar";
 
-function App() {
+const AppShell = () => {
+  const { pathname } = useLocation();
+  const isDashboardRoute = pathname.endsWith("-dashboard");
+
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Navbar />
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+      {!isDashboardRoute && <Navbar />}
+
+      <main className="flex-1 min-h-[calc(100vh-80px)] w-full">
         <AppRoutes />
-        <Footer />
-      </AuthProvider>
-    </BrowserRouter>
+      </main>
+
+      {!isDashboardRoute && <Footer />}
+    </div>
+  );
+};
+
+export default function App() {
+  return (
+    <Router>
+      <AppShell />
+    </Router>
   );
 }
-
-export default App;

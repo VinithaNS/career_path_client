@@ -330,6 +330,32 @@ const ExamDetailsContent = ({ examId }) => {
                       </ul>
                     </div>
                   )}
+
+                  {syllabus.recommendedBooks?.length > 0 && (
+                    <div className="exam-detail-block">
+                      <h3>Recommended Books</h3>
+                      <ul className="exam-tips-list">
+                        {syllabus.recommendedBooks.map((book, i) => (
+                          <li key={i}>{book}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {syllabus.syllabusPdf && (
+                    <div className="exam-detail-block">
+                      <h3>Syllabus PDF</h3>
+                      <a
+                        href={syllabus.syllabusPdf}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="exam-website-link"
+                      >
+                        <ExternalLink size={15} />
+                        <span>Download Official Syllabus PDF</span>
+                      </a>
+                    </div>
+                  )}
                 </>
               ) : (
                 <p className="empty-exam-detail">No syllabus added yet.</p>
