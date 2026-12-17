@@ -4,15 +4,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   ArrowLeft,
-  Home,
-  Search,
+  Compass,
   Map,
   ArrowRight,
-  RefreshCw,
-  X
+  RefreshCw
 } from "lucide-react";
 
 import { getCareerRoadmaps } from "../../services/roadmapService";
+import DirectoryFilterBar from "../common/DirectoryFilterBar";
 import Pagination from "../common/Pagination";
 
 import "./Roadmap.css";
@@ -146,101 +145,87 @@ const Roadmap = () => {
   }, [filteredRoadmaps, currentPage]);
 
   return (
-    <main className="roadmap-page-container">
-      {/* ================= NAVIGATION BAR ================= */}
-      <div className="roadmap-top-nav">
-        <button type="button" className="roadmap-nav-btn" onClick={handleBack}>
-          <ArrowLeft size={17} />
-          <span>Back</span>
-        </button>
-
-        <span className="roadmap-nav-divider">/</span>
-
-        <button
-          type="button"
-          className="roadmap-nav-btn home-link"
-          onClick={() => navigate("/")}
-        >
-          <Home size={16} />
-          <span>Home</span>
-        </button>
-
-        <span className="roadmap-nav-divider">/</span>
-
-        <button
-          type="button"
-          className="roadmap-nav-btn"
-          onClick={() => navigate("/departments")}
-        >
-          <span>All Departments</span>
-        </button>
-      </div>
-
-      {/* ================= ROADMAP LIST ================= */}
-      <section className="roadmap-catalog-section">
-        <div className="catalog-header" style={{ flexWrap: "wrap", gap: "16px" }}>
+    <main className="cp-page">
+      <div className="cp-container">
+        {/* ================= UNIFIED BLOSSOM HERO ================= */}
+        <section className="cp-hero-card">
           <div>
-            <span className="catalog-tag">EXPLORE</span>
-            <h2>Popular Career Roadmaps</h2>
+            <button
+              type="button"
+              className="cp-back-pill"
+              onClick={handleBack}
+            >
+              <ArrowLeft size={15} />
+              <span>Back to Home</span>
+            </button>
+
+            <div className="cp-eyebrow-pill">
+              <Map size={13} />
+              <span>Step-by-Step Milestones</span>
+            </div>
+
+            <h1 className="cp-hero-title">
+              Career <span>Roadmaps</span>
+            </h1>
+            <p className="cp-hero-desc">
+              Explore structured milestone paths, skills to master, tools, and
+              projects for each target profession.
+            </p>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              flexWrap: "wrap"
-            }}
-          >
-            <div
-              className="roadmap-search-bar"
-              style={{
-                margin: 0,
-                width: "min(320px, 100%)",
-                padding: "8px 14px"
-              }}
-            >
-              <Search size={18} />
-              <input
-                type="text"
-                placeholder="Search career roadmaps..."
-                value={search}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  setSearch(next);
-                  setCurrentPage(1);
-                  if (!next.trim() && searchParams.has("search")) {
-                    setSearchParams({});
-                  }
-                }}
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setCurrentPage(1);
-                    if (searchParams.has("search")) setSearchParams({});
-                  }}
-                  aria-label="Clear search"
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    cursor: "pointer",
-                    color: "#64748b",
-                    display: "flex",
-                    alignItems: "center"
-                  }}
-                >
-                  <X size={16} />
-                </button>
-              )}
+          <aside className="cp-hero-stats" aria-label="Roadmaps summary">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Map size={20} />
+              </div>
+              <div>
+                <strong>{roadmaps.length}+</strong>
+                <span>Career Roadmaps</span>
+              </div>
             </div>
-            <span className="catalog-count">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Compass size={20} />
+              </div>
+              <div>
+                <strong>{filteredRoadmaps.length}</strong>
+                <span>Matching Paths</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        {/* ================= UNIFIED FILTER BAR ================= */}
+        <DirectoryFilterBar
+          searchValue={search}
+          onSearchChange={(next) => {
+            setSearch(next);
+            setCurrentPage(1);
+            if (!next.trim() && searchParams.has("search")) {
+              setSearchParams({});
+            }
+          }}
+          searchPlaceholder="Search career roadmaps, courses, skills, or job roles..."
+          hasActiveFilters={Boolean(search.trim())}
+          onReset={() => {
+            setSearch("");
+            setCurrentPage(1);
+            if (searchParams.has("search")) setSearchParams({});
+          }}
+        />
+
+        {/* ================= ROADMAP LIST ================= */}
+        <section className="roadmap-catalog-section">
+          <div className="cp-catalog-header">
+            <div>
+              <span className="cp-catalog-kicker">Explore</span>
+              <h2>Popular Career Roadmaps</h2>
+            </div>
+
+            <span className="cp-count-pill">
               {filteredRoadmaps.length} roadmaps
             </span>
           </div>
-        </div>
 
         {loading ? (
           <div className="roadmap-loading-state">
@@ -329,6 +314,7 @@ const Roadmap = () => {
           </>
         )}
       </section>
+      </div>
     </main>
   );
 };

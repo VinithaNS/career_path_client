@@ -33,11 +33,12 @@
 }
 
 .category-hero {
-  background: linear-gradient(135deg, #0f766e 0%, #312e81 50%, #581c87 100%);
+  background: var(--cp-hero-bg);
   border-radius: 24px;
   padding: 40px;
-  color: #ffffff;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  color: #2d123f;
+  border: 1px solid #f0dff2;
+  box-shadow: var(--cp-shadow);
   position: relative;
   overflow: hidden;
   margin-bottom: 35px;
@@ -55,13 +56,14 @@
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  border: 1px solid #f0dff2;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ccfbf1;
+  color: #8b2fc9;
   flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(139, 47, 201, 0.12);
 }
 
 .category-badge {
@@ -71,10 +73,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  background: rgba(204, 251, 241, 0.2);
-  color: #ccfbf1;
+  background: #fce7f3;
+  color: #db2777;
   border-radius: 999px;
-  border: 1px solid rgba(204, 251, 241, 0.3);
+  border: 1px solid #f5c2e0;
   margin-bottom: 8px;
 }
 
@@ -104,12 +106,12 @@
 
 .category-count-badge {
   padding: 4px 12px;
-  background: #f0fdfa;
-  color: #0f766e;
+  background: #f5e8fb;
+  color: #8b2fc9;
   font-size: 12px;
   font-weight: 700;
   border-radius: 10px;
-  border: 1px solid #ccfbf1;
+  border: 1px solid #f0dff2;
 }
 
 .category-courses-grid {
@@ -121,8 +123,8 @@
 
 .category-course-card {
   padding: 20px;
-  background: #f9fafb;
-  border: 1px solid #f3f4f6;
+  background: #fdf9fc;
+  border: 1px solid #f0dff2;
   border-radius: 16px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -133,16 +135,16 @@
 }
 
 .category-course-card:hover {
-  background: #f0fdfa;
-  border-color: #99f6e4;
+  background: #ffffff;
+  border-color: #db2777;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(15, 118, 110, 0.06);
+  box-shadow: 0 10px 22px rgba(139, 47, 201, 0.1);
 }
 
 .category-course-meta {
   font-size: 11px;
   font-weight: 700;
-  color: #0f766e;
+  color: #db2777;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 6px;

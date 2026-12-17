@@ -37,15 +37,15 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: #eff5ff;
-  color: #2563eb;
+  background: #f5e8fb;
+  color: #8b2fc9;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   cursor: pointer;
   overflow: hidden;
-  border: 3px solid #eef2f7;
+  border: 3px solid #f0dff2;
 }
 .avatar-wrapper img {
   width: 100%;
@@ -99,7 +99,7 @@
   transition: 0.2s ease;
 }
 .my-profile-form input:focus {
-  border-color: #2563eb;
+  border-color: #8b2fc9;
 }
 
 .profile-error {
@@ -124,7 +124,7 @@
   border: none;
   border-radius: 12px;
   padding: 14px;
-  background: #2563eb;
+  background: linear-gradient(135deg, #8b2fc9 0%, #db2777 100%);
   color: #ffffff;
   font-size: 14px;
   font-weight: 800;
@@ -132,7 +132,7 @@
   margin-top: 10px;
 }
 .save-button:hover {
-  background: #1d4ed8;
+  opacity: 0.92;
 }
 .save-button:disabled {
   opacity: 0.6;

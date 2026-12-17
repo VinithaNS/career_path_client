@@ -93,7 +93,11 @@ const CareerDetails = () => {
           </div>
 
           <button
-            onClick={() => navigate(`/careers/roadmap/${careerId}`)}
+            onClick={() =>
+              navigate(`/careers/roadmap/${careerId}`, {
+                state: { careerName: career.careerName }
+              })
+            }
             className="career-roadmap-action-btn"
           >
             <Map size={18} />

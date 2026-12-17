@@ -1,7 +1,9 @@
 import API from "../api/axiosInstance";
 
 export const createAssessmentResult = async (resultData) => {
-  const response = await API.post("/assessment-results/create", resultData);
+  const payload =
+    typeof resultData === "string" ? { attemptId: resultData } : resultData;
+  const response = await API.post("/assessment-results/create", payload);
   return response.data;
 };
 

@@ -82,8 +82,8 @@ const StudentDashboard = () => {
   return (
     <RoleDashboardLayout
       roleLabel="Student Panel"
-      sidebarGradient="linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 100%)"
-      accentColor="#2563eb"
+      sidebarGradient="linear-gradient(180deg, #4a044e 0%, #7e22ce 60%, #be185d 100%)"
+      accentColor="#db2777"
       navItems={STUDENT_NAV}
       searchPlaceholder="Search careers, courses..."
       searchValue={search}

@@ -29,7 +29,7 @@ import {
   getCounselorDashboard
 } from "../../services/dashboardService";
 
-const CONCERN_COLORS = ["#7c3aed", "#0d9488", "#2563eb", "#f59e0b", "#64748b"];
+const CONCERN_COLORS = ["#8b2fc9", "#db2777", "#a855f7", "#f59e0b", "#64748b"];
 
 const COUNSELOR_NAV = [
   { label: "Dashboard", to: "/counselor-dashboard", icon: LayoutDashboard },
@@ -84,8 +84,8 @@ const CounselorDashboard = () => {
   return (
     <RoleDashboardLayout
       roleLabel="Counselor Panel"
-      sidebarGradient="linear-gradient(180deg, #2e1065 0%, #1e1b4b 100%)"
-      accentColor="#7c3aed"
+      sidebarGradient="linear-gradient(180deg, #3b0764 0%, #6b21a8 100%)"
+      accentColor="#8b2fc9"
       navItems={COUNSELOR_NAV}
       searchPlaceholder="Search students, sessions..."
       searchValue={search}
@@ -146,7 +146,7 @@ const CounselorDashboard = () => {
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
                 <Line type="monotone" dataKey="Completed" stroke="#7c3aed" strokeWidth={2} />
-                <Line type="monotone" dataKey="Scheduled" stroke="#0d9488" strokeWidth={2} />
+                <Line type="monotone" dataKey="Scheduled" stroke="#db2777" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

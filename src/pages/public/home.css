@@ -2,25 +2,25 @@
    THEME VARIABLES & PAGE ROOT
 ========================================================= */
 :root {
-  --brand-primary: #1e1b4b;
-  --brand-gradient: linear-gradient(135deg, #4f46e5, #0d9488);
-  --brand-accent: #0d9488;
-  --brand-accent-light: #99f6e4;
-  --brand-bg: #eef2ff;
-  --brand-text: #1e293b;
-  --brand-text-muted: #475569;
-  --brand-border: #e2e8f0;
-  --section-purple-bg: #f8fafc;
-  --section-pink-bg: #f0fdfa;
-  --section-orange-bg: #f8fafc;
-  --section-green-bg: #f0fdf4;
+  --brand-primary: #2d123f;
+  --brand-gradient: linear-gradient(135deg, #8b2fc9 0%, #db2777 100%);
+  --brand-accent: #db2777;
+  --brand-accent-light: #fce7f3;
+  --brand-bg: #fdf9fc;
+  --brand-text: #2d123f;
+  --brand-text-muted: #5b4d66;
+  --brand-border: #f0dff2;
+  --section-purple-bg: #fdf9fc;
+  --section-pink-bg: #fdf3f9;
+  --section-orange-bg: #fdf9fc;
+  --section-green-bg: #fdf9fc;
 }
 
 .page {
   width: 100%;
   min-height: 100vh;
-  background: #ffffff;
-  color: #111827;
+  background: #fdf9fc;
+  color: #2d123f;
   overflow-x: hidden;
   box-sizing: border-box;
 }
@@ -38,7 +38,18 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 55%, #f0fdfa 100%);
+  background:
+    radial-gradient(
+      circle at 72% 45%,
+      rgba(236, 72, 153, 0.14),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(139, 47, 201, 0.1),
+      transparent 35%
+    ),
+    linear-gradient(135deg, #fdf3f9 0%, #faf5ff 55%, #fdf9fc 100%);
   border-bottom: 1px solid var(--brand-border);
 }
 
@@ -52,8 +63,8 @@
   align-items: center;
   padding: 8px 16px;
   border-radius: 999px;
-  background: #e0e7ff;
-  color: #4338ca;
+  background: #fce7f3;
+  color: #8b2fc9;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -70,7 +81,10 @@
 }
 
 .page-content h1 span {
-  color: var(--brand-accent);
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   display: inline-block;
   margin-left: 8px;
 }

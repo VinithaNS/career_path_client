@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 
 import { ArrowLeft, CheckCircle2, Clock, Terminal, Wrench } from "lucide-react";
 
@@ -11,6 +11,8 @@ import "./CareerRoadmap.css";
 const CareerRoadmapDetail = () => {
   const { careerId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const careerNameFromState = location.state?.careerName || "";
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -20,8 +22,10 @@ const CareerRoadmapDetail = () => {
     const loadRoadmap = async () => {
       try {
         setLoading(true);
-        const data = await getRoadmapByCareerId(careerId);
-        if (isMounted) setRoadmap(data?.data || data || null);
+        setError("");
+        const data = await getRoadmapByCareerId(careerId, careerNameFromState);
+        const resolved = data?.data || data || null;
+        if (isMounted) setRoadmap(resolved);
       } catch (err) {
         if (isMounted)
           setError(err.message || "Failed to load career milestone roadmap.");
@@ -33,7 +37,7 @@ const CareerRoadmapDetail = () => {
     return () => {
       isMounted = false;
     };
-  }, [careerId]);
+  }, [careerId, careerNameFromState]);
 
   if (loading) {
     return (
@@ -47,14 +51,30 @@ const CareerRoadmapDetail = () => {
   if (error || !roadmap) {
     return (
       <div className="career-error-container">
-        <h3>Roadmap Not Available</h3>
+        <h3>Exact Roadmap Not Available</h3>
         <p>
           {error ||
-            "The milestone roadmap for this career is currently being updated."}
+            `No exact milestone roadmap is linked yet${
+              careerNameFromState ? ` for "${careerNameFromState}"` : ""
+            }.`}
         </p>
-        <button onClick={() => navigate(-1)} className="career-back-btn">
-          <ArrowLeft size={16} /> Go Back
-        </button>
+        <div className="flex flex-wrap justify-center gap-3 mt-4">
+          <button onClick={() => navigate(-1)} className="career-back-btn">
+            <ArrowLeft size={16} /> Go Back
+          </button>
+          <button
+            onClick={() =>
+              navigate(
+                careerNameFromState
+                  ? `/roadmap?search=${encodeURIComponent(careerNameFromState)}`
+                  : "/roadmap"
+              )
+            }
+            className="career-back-btn"
+          >
+            Browse All Roadmaps
+          </button>
+        </div>
       </div>
     );
   }

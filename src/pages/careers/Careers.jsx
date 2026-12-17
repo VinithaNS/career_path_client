@@ -9,13 +9,12 @@ import {
   Compass,
   Layers,
   Map,
-  Search,
   Sparkles,
-  TrendingUp,
-  X
+  TrendingUp
 } from "lucide-react";
 
 import { getAllCareers } from "../../services/careerService";
+import DirectoryFilterBar from "../../components/common/DirectoryFilterBar";
 import Pagination from "../../components/common/Pagination";
 
 import "./careers.css";
@@ -23,11 +22,10 @@ import "./careers.css";
 const PAGE_SIZE = 9;
 
 const CARD_ACCENTS = [
-  { bar: "#4f46e5", soft: "#eef2ff", text: "#4338ca" },
-  { bar: "#0d9488", soft: "#f0fdfa", text: "#0f766e" },
-  { bar: "#2563eb", soft: "#eff6ff", text: "#1d4ed8" },
-  { bar: "#d97706", soft: "#fffbeb", text: "#b45309" },
-  { bar: "#7c3aed", soft: "#f5f3ff", text: "#6d28d9" }
+  { bar: "#8b2fc9", soft: "#f5e8fb", text: "#8b2fc9" },
+  { bar: "#db2777", soft: "#fce7f3", text: "#db2777" },
+  { bar: "#9333ea", soft: "#f3e8ff", text: "#7e22ce" },
+  { bar: "#be185d", soft: "#fce7f3", text: "#be185d" }
 ];
 
 const formatCareerSalary = (career) => {
@@ -135,88 +133,86 @@ const Careers = () => {
   }, [filtered, currentPage]);
 
   return (
-    <section className="career-hub-page">
-      <div className="career-hub-container">
-        {/* Compact Command Header */}
-        <header className="career-command-bar">
-          <div className="career-command-left">
-            <span className="career-eyebrow-pill">
-              <Compass size={14} />
-              <span>CAREER INTELLIGENCE HUB</span>
-            </span>
-            <h1>
+    <section className="cp-page">
+      <div className="cp-container">
+        {/* UNIFIED BLOSSOM HERO */}
+        <header className="cp-hero-card">
+          <div>
+            <div className="cp-eyebrow-pill">
+              <Compass size={13} />
+              <span>Career Intelligence Hub</span>
+            </div>
+            <h1 className="cp-hero-title">
               Explore Career <span>Pathways</span>
             </h1>
-            <p>
+            <p className="cp-hero-desc">
               Compare salary benchmarks, required skills, and direct roadmaps
               across verified careers.
             </p>
           </div>
 
-          <div className="career-command-right">
-            <div className="career-stat-cluster">
-              <div className="career-mini-stat">
-                <strong>{careers.length}</strong>
-                <span>Careers</span>
+          <aside className="cp-hero-stats" aria-label="Careers summary">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Briefcase size={20} />
               </div>
-              <div className="career-mini-stat">
+              <div>
+                <strong>{careers.length}+</strong>
+                <span>Career Options</span>
+              </div>
+            </div>
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Layers size={20} />
+              </div>
+              <div>
                 <strong>{Math.max(tags.length - 1, 0)}</strong>
-                <span>Domains</span>
+                <span>Industry Domains</span>
               </div>
             </div>
-
-            <div className="career-search-shell">
-              <Search size={17} className="text-slate-400 shrink-0" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Search title, skill, or job role..."
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setCurrentPage(1);
-                  }}
-                  aria-label="Clear career search"
-                  className="career-search-clear"
-                >
-                  <X size={15} />
-                </button>
-              )}
-            </div>
-          </div>
+          </aside>
         </header>
 
-        {/* Domain Filter Chips */}
-        {tags.length > 1 && (
-          <div className="career-domain-rail">
-            <span className="career-rail-label">
-              <Layers size={14} />
-              <span>Domain:</span>
-            </span>
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                className={`career-domain-chip ${
-                  selectedTag === tag ? "active" : ""
-                }`}
-                onClick={() => {
-                  setSelectedTag(tag);
-                  setCurrentPage(1);
-                }}
-              >
-                {tag}
-              </button>
-            ))}
+        {/* UNIFIED FILTER BAR */}
+        <DirectoryFilterBar
+          searchValue={search}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setCurrentPage(1);
+          }}
+          searchPlaceholder="Search career title, code, skill, or job role..."
+          options={tags.map((tag) => ({
+            value: tag,
+            label: tag,
+            count:
+              tag === "All"
+                ? careers.length
+                : careers.filter(
+                    (c) => (c.categoryId?.name || c.industry) === tag
+                  ).length
+          }))}
+          activeValue={selectedTag}
+          onSelectOption={(tag) => {
+            setSelectedTag(tag);
+            setCurrentPage(1);
+          }}
+          hasActiveFilters={Boolean(search.trim()) || selectedTag !== "All"}
+          onReset={() => {
+            setSearch("");
+            setSelectedTag("All");
+            setCurrentPage(1);
+          }}
+        />
+
+        <div className="cp-catalog-header">
+          <div>
+            <span className="cp-catalog-kicker">Verified Opportunities</span>
+            <h2>{selectedTag === "All" ? "All Career Pathways" : selectedTag}</h2>
           </div>
-        )}
+          <span className="cp-count-pill">
+            {filtered.length} {filtered.length === 1 ? "career" : "careers"} available
+          </span>
+        </div>
 
         {/* Content */}
         {loading ? (
@@ -227,13 +223,13 @@ const Careers = () => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="career-empty-panel">
-            <Briefcase size={32} className="text-indigo-500 mb-2" />
+            <Briefcase size={32} className="text-[#8b2fc9] mb-2" />
             <h3>No matching careers found</h3>
             <p>Try another keyword or reset the domain filter.</p>
             {(search || selectedTag !== "All") && (
               <button
                 type="button"
-                className="career-reset-btn"
+                className="cp-btn-primary"
                 onClick={() => {
                   setSearch("");
                   setSelectedTag("All");
@@ -312,7 +308,7 @@ const Careers = () => {
 
                     <div className="career-bento-footer">
                       <div className="career-salary-metric">
-                        <TrendingUp size={15} className="text-teal-600" />
+                        <TrendingUp size={15} className="text-emerald-600" />
                         <span>{formatCareerSalary(career)}</span>
                       </div>
 
@@ -322,7 +318,9 @@ const Careers = () => {
                           className="career-roadmap-mini-btn"
                           title="View Career Roadmap"
                           onClick={() =>
-                            navigate(`/careers/roadmap/${career._id}`)
+                            navigate(`/careers/roadmap/${career._id}`, {
+                              state: { careerName: career.careerName }
+                            })
                           }
                         >
                           <Map size={15} />

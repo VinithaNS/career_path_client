@@ -35,7 +35,7 @@ const RoleDashboardLayout = ({
   };
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-800">
+    <div className="min-h-screen flex bg-[#fdf9fc] text-[#2d123f]">
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-slate-900/50 z-30 lg:hidden"

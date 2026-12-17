@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { ClipboardList, Search, RefreshCw, Sparkles } from "lucide-react";
+import { ClipboardList, Layers, RefreshCw, Sparkles } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -9,6 +9,7 @@ import {
   searchGovernmentExams
 } from "../../services/governmentExamService";
 import ExamCard from "../../components/cards/ExamCard";
+import DirectoryFilterBar from "../../components/common/DirectoryFilterBar";
 import Pagination from "../../components/common/Pagination";
 
 import "./Exams.css";
@@ -100,9 +101,22 @@ const Exams = () => {
 
   const handleViewDetails = (id) => navigate(`/exams/${id}`);
 
+  const typeOptions = useMemo(
+    () =>
+      examTypes.map((type) => ({
+        value: type,
+        label: type,
+        count:
+          type === "All"
+            ? exams.length
+            : exams.filter((e) => e.examType === type).length
+      })),
+    [examTypes, exams]
+  );
+
   if (loading) {
     return (
-      <section className="exams-page">
+      <section className="cp-page">
         <div className="exams-loading">
           <RefreshCw className="spin" size={32} />
           <h2>Loading exams...</h2>
@@ -112,52 +126,62 @@ const Exams = () => {
   }
 
   return (
-    <section className="exams-page">
-      <div className="exams-container">
-        <div className="exams-hero">
-          <div className="exams-hero-icon">
-            <ClipboardList size={32} />
+    <section className="cp-page">
+      <div className="cp-container">
+        <div className="cp-hero-card">
+          <div>
+            <span className="cp-eyebrow-pill">
+              <ClipboardList size={13} />
+              <span>Prepare Better</span>
+            </span>
+            <h1 className="cp-hero-title">
+              Government Exams, <span>Simplified</span>
+            </h1>
+            <p className="cp-hero-desc">
+              Explore eligibility criteria, syllabus and exam patterns for top
+              government exams.
+            </p>
           </div>
-          <span className="exams-eyebrow">PREPARE BETTER</span>
-          <h1>
-            Government exams, <span>simplified</span>
-          </h1>
-          <p>
-            Explore eligibility criteria, syllabus and exam patterns for top
-            government exams.
-          </p>
+
+          <aside className="cp-hero-stats" aria-label="Exams summary">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <ClipboardList size={20} />
+              </div>
+              <div>
+                <strong>{exams.length}+</strong>
+                <span>Exams Covered</span>
+              </div>
+            </div>
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Layers size={20} />
+              </div>
+              <div>
+                <strong>{Math.max(examTypes.length - 1, 0)}</strong>
+                <span>Exam Categories</span>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        <div className="exams-search-section">
-          <div className="exams-search-box">
-            <Search size={21} />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search exams, codes or authorities..."
-            />
-            {searching && (
-              <RefreshCw size={19} className="search-spinner spin" />
-            )}
-          </div>
-        </div>
-
-        <div className="exams-type-tabs">
-          {examTypes.map((type) => (
-            <button
-              type="button"
-              key={type}
-              className={activeType === type ? "active" : ""}
-              onClick={() => {
-                setActiveType(type);
-                setCurrentPage(1);
-              }}
-            >
-              {type}
-            </button>
-          ))}
-        </div>
+        <DirectoryFilterBar
+          searchValue={search}
+          onSearchChange={handleSearch}
+          searchPlaceholder="Search exams, codes or conducting authorities..."
+          searching={searching}
+          options={typeOptions}
+          activeValue={activeType}
+          onSelectOption={(type) => {
+            setActiveType(type);
+            setCurrentPage(1);
+          }}
+          hasActiveFilters={Boolean(search.trim()) || activeType !== "All"}
+          onReset={() => {
+            setActiveType("All");
+            handleSearch("");
+          }}
+        />
 
         {error && (
           <div className="exams-error">

@@ -1,20 +1,35 @@
 @import "tailwindcss";
+@import "./theme/unifiedTheme.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --cp-primary: #4f46e5;
-  --cp-primary-dark: #1e1b4b;
-  --cp-primary-soft: #eef2ff;
-  --cp-accent: #0d9488;
-  --cp-accent-soft: #ccfbf1;
+  --cp-primary: #8b2fc9;
+  --cp-primary-dark: #2d123f;
+  --cp-primary-deep: #2d123f;
+  --cp-primary-soft: #f5e8fb;
+  --cp-accent: #db2777;
+  --cp-accent-soft: #fce7f3;
   --cp-surface: #ffffff;
-  --cp-bg: #f8fafc;
-  --cp-text: #0f172a;
-  --cp-text-muted: #475569;
-  --cp-border: #e2e8f0;
-  --cp-gradient: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+  --cp-bg: #fdf9fc;
+  --cp-hero-bg:
+    radial-gradient(
+      circle at 82% 28%,
+      rgba(236, 72, 153, 0.14),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(139, 47, 201, 0.1),
+      transparent 36%
+    ),
+    linear-gradient(135deg, #fdf3f9 0%, #faf5ff 52%, #fdf9fc 100%);
+  --cp-text: #2d123f;
+  --cp-text-muted: #5b4d66;
+  --cp-border: #f0dff2;
+  --cp-gradient: linear-gradient(135deg, #8b2fc9 0%, #db2777 100%);
+  --cp-shadow: 0 12px 32px -14px rgba(139, 47, 201, 0.14);
 }
 
 body {

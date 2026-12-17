@@ -30,7 +30,7 @@ import {
 import RoleDashboardLayout from "../../components/layouts/RoleDashboardLayout";
 import { getAdminDashboard } from "../../services/dashboardService";
 
-const PIE_COLORS = ["#4f46e5", "#0d9488", "#f59e0b", "#ef4444", "#8b5cf6"];
+const PIE_COLORS = ["#8b2fc9", "#db2777", "#a855f7", "#059669", "#f59e0b"];
 
 const ADMIN_NAV = [
   { label: "Dashboard", to: "/admin-dashboard", icon: LayoutDashboard },
@@ -81,8 +81,8 @@ const AdminDashboard = () => {
   return (
     <RoleDashboardLayout
       roleLabel="Admin Panel"
-      sidebarGradient="linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%)"
-      accentColor="#4f46e5"
+      sidebarGradient="linear-gradient(180deg, #2d123f 0%, #4c1d95 65%, #701a75 100%)"
+      accentColor="#8b2fc9"
       navItems={ADMIN_NAV}
       searchPlaceholder="Search registrations..."
       searchValue={search}
@@ -165,7 +165,7 @@ const AdminDashboard = () => {
                 <Line
                   type="monotone"
                   dataKey="students"
-                  stroke="#4f46e5"
+                  stroke="#8b2fc9"
                   strokeWidth={2.5}
                   dot={{ r: 3 }}
                 />

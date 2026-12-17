@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
+  MapPin,
   School,
   Search,
   RefreshCw,
-  SlidersHorizontal,
   Sparkles
 } from "lucide-react";
 
@@ -15,6 +15,7 @@ import {
   searchColleges
 } from "../../services/collegeService";
 import CollegeCard from "../../components/cards/CollegeCard";
+import DirectoryFilterBar from "../../components/common/DirectoryFilterBar";
 import Pagination from "../../components/common/Pagination";
 
 import "./Colleges.css";
@@ -120,9 +121,22 @@ const Colleges = () => {
 
   const handleViewDetails = (id) => navigate(`/colleges/${id}`);
 
+  const stateOptions = useMemo(
+    () =>
+      states.map((st) => ({
+        value: st,
+        label: st,
+        count:
+          st === "All"
+            ? colleges.length
+            : colleges.filter((c) => c.state === st).length
+      })),
+    [states, colleges]
+  );
+
   if (loading) {
     return (
-      <section className="colleges-page">
+      <section className="cp-page">
         <div className="colleges-loading">
           <div className="colleges-loading-icon">
             <RefreshCw className="spin" size={32} />
@@ -135,65 +149,61 @@ const Colleges = () => {
   }
 
   return (
-    <section className="colleges-page">
-      <div className="colleges-container">
-        <div className="colleges-hero">
-          <div className="colleges-hero-content">
-            <div className="colleges-hero-icon">
-              <School size={32} />
-            </div>
-            <span className="colleges-eyebrow">COLLEGES & UNIVERSITIES</span>
-            <h1>
-              Find the right college for your
-              <span> journey</span>
+    <section className="cp-page">
+      <div className="cp-container">
+        <div className="cp-hero-card">
+          <div>
+            <span className="cp-eyebrow-pill">
+              <School size={13} />
+              <span>Colleges &amp; Universities</span>
+            </span>
+            <h1 className="cp-hero-title">
+              Find the Right College for Your <span>Journey</span>
             </h1>
-            <p>
+            <p className="cp-hero-desc">
               Compare courses, fees, ratings and admissions across top colleges.
             </p>
           </div>
 
-          <div className="colleges-hero-decoration">
-            <div className="colleges-circle circle-one" />
-            <div className="colleges-circle circle-two" />
-            <School size={110} />
-          </div>
+          <aside className="cp-hero-stats" aria-label="Colleges summary">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <School size={20} />
+              </div>
+              <div>
+                <strong>{colleges.length}+</strong>
+                <span>Top Colleges</span>
+              </div>
+            </div>
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <MapPin size={20} />
+              </div>
+              <div>
+                <strong>{Math.max(states.length - 1, 0)}</strong>
+                <span>States Covered</span>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        <div className="colleges-search-section">
-          <div className="colleges-search-box">
-            <Search size={21} />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-              placeholder="Search colleges, cities or affiliations..."
-            />
-            {searching && (
-              <RefreshCw size={19} className="search-spinner spin" />
-            )}
-          </div>
-
-          <div className="colleges-filter-label">
-            <SlidersHorizontal size={17} />
-            <span>Filter by state</span>
-          </div>
-        </div>
-
-        <div className="colleges-state-tabs">
-          {states.map((state) => (
-            <button
-              type="button"
-              key={state}
-              className={activeState === state ? "active" : ""}
-              onClick={() => {
-                setActiveState(state);
-                setCurrentPage(1);
-              }}
-            >
-              {state}
-            </button>
-          ))}
-        </div>
+        <DirectoryFilterBar
+          searchValue={search}
+          onSearchChange={handleSearch}
+          searchPlaceholder="Search colleges, cities or affiliations..."
+          searching={searching}
+          options={stateOptions}
+          activeValue={activeState}
+          onSelectOption={(st) => {
+            setActiveState(st);
+            setCurrentPage(1);
+          }}
+          hasActiveFilters={Boolean(search.trim()) || activeState !== "All"}
+          onReset={() => {
+            setActiveState("All");
+            handleSearch("");
+          }}
+        />
 
         {error && (
           <div className="colleges-error">

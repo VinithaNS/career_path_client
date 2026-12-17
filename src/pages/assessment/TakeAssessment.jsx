@@ -139,7 +139,15 @@ const TakeAssessment = () => {
         return;
       }
 
-      const resultResponse = await createAssessmentResult(attemptId);
+      const existingResultId = completeResponse?.data?.result?._id;
+      if (existingResultId) {
+        navigate(`/assessments/results/${existingResultId}`, {
+          replace: true
+        });
+        return;
+      }
+
+      const resultResponse = await createAssessmentResult({ attemptId });
 
       if (resultResponse?.success) {
         navigate(`/assessments/results/${resultResponse.data._id}`, {

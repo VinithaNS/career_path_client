@@ -68,8 +68,8 @@ const ParentDashboard = () => {
   return (
     <RoleDashboardLayout
       roleLabel="Parent Panel"
-      sidebarGradient="linear-gradient(180deg, #064e3b 0%, #022c22 100%)"
-      accentColor="#059669"
+      sidebarGradient="linear-gradient(180deg, #500724 0%, #9d174d 100%)"
+      accentColor="#db2777"
       navItems={PARENT_NAV}
       searchPlaceholder="Search child activity..."
       searchValue={search}

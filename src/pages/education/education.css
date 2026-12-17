@@ -3,14 +3,14 @@
 ================================ */
 
 :root {
-  --brand-primary: #1e1b4b;
-  --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
-  --brand-accent: #4f46e5;
-  --brand-accent-light: #eef2ff;
-  --brand-bg: #f8fafc;
-  --brand-text: #0f172a;
-  --brand-text-muted: #475569;
-  --brand-border: #e2e8f0;
+  --brand-primary: #2d123f;
+  --brand-gradient: linear-gradient(135deg, #8b2fc9 0%, #db2777 100%);
+  --brand-accent: #8b2fc9;
+  --brand-accent-light: #f5e8fb;
+  --brand-bg: #fdf9fc;
+  --brand-text: #2d123f;
+  --brand-text-muted: #5b4d66;
+  --brand-border: #f0dff2;
 }
 
 .education-page {
@@ -350,14 +350,14 @@
 
 .course-card:hover {
   transform: translateY(-4px);
-  border-color: #4f46e5;
-  box-shadow: 0 14px 28px rgba(30, 27, 75, 0.1);
+  border-color: #e9b8f5;
+  box-shadow: 0 16px 32px rgba(139, 47, 201, 0.14);
 }
 
 .course-card-image {
   position: relative;
   height: 150px;
-  background: linear-gradient(135deg, #eef2ff 0%, #f0fdfa 100%);
+  background: linear-gradient(135deg, #f5e8fb 0%, #fce7f3 100%);
   overflow: hidden;
 }
 
@@ -373,7 +373,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #4f46e5;
+  color: #8b2fc9;
 }
 
 .course-degree-badge {
@@ -382,7 +382,8 @@
   right: 12px;
   padding: 4px 10px;
   background: rgba(255, 255, 255, 0.96);
-  color: #1e1b4b;
+  color: #8b2fc9;
+  border: 1px solid #f0dff2;
   font-size: 11px;
   font-weight: 700;
   border-radius: 999px;
@@ -395,7 +396,7 @@
 .course-category {
   font-size: 11px;
   font-weight: 700;
-  color: #0d9488;
+  color: #db2777;
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -403,7 +404,7 @@
 .course-card-content h3 {
   font-size: 17px;
   font-weight: 800;
-  color: #0f172a;
+  color: #2d123f;
   margin: 0 0 8px;
   line-height: 1.35;
 }

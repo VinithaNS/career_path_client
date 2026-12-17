@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { Search, FolderOpen } from "lucide-react";
+import { BookOpen, FolderOpen, Layers } from "lucide-react";
 
 import { getActiveResourceCategories } from "../../services/ResourcecategoryService";
 import { getActiveResources } from "../../services/resourceService";
 import ResourceCard from "../../pages/resources/ResourceCard";
+import DirectoryFilterBar from "../../components/common/DirectoryFilterBar";
 import Pagination from "../../components/common/Pagination";
 
 import "./resources.css";
@@ -78,52 +79,82 @@ const Resources = () => {
     return filteredResources.slice(start, start + PAGE_SIZE);
   }, [filteredResources, currentPage]);
 
-  return (
-    <div className="page-wrap">
-      <div className="page-head">
-        <h1>Learning Resources</h1>
-        <p>
-          Curated articles, videos, guides and tools to help you plan your next
-          step.
-        </p>
-      </div>
+  const categoryOptions = useMemo(
+    () => [
+      { value: "all", label: "All Resources", count: resources.length },
+      ...categories.map((cat) => ({
+        value: cat._id,
+        label: cat.categoryName,
+        count: resources.filter(
+          (r) => (r.category?._id || r.category) === cat._id
+        ).length
+      }))
+    ],
+    [categories, resources]
+  );
 
-      <div className="search-row">
-        <Search size={16} />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+  return (
+    <div className="cp-page">
+      <div className="cp-container">
+        <div className="cp-hero-card">
+          <div>
+            <span className="cp-eyebrow-pill">
+              <BookOpen size={13} />
+              <span>Study Guides &amp; Tools</span>
+            </span>
+            <h1 className="cp-hero-title">
+              Curated <span>Learning Resources</span>
+            </h1>
+            <p className="cp-hero-desc">
+              Curated articles, videos, guides and tools to help you plan your
+              next step.
+            </p>
+          </div>
+
+          <aside className="cp-hero-stats" aria-label="Resources summary">
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <strong>{resources.length}+</strong>
+                <span>Resources</span>
+              </div>
+            </div>
+            <div className="cp-hero-stat-tile">
+              <div className="cp-hero-stat-icon">
+                <Layers size={20} />
+              </div>
+              <div>
+                <strong>{categories.length}</strong>
+                <span>Categories</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <DirectoryFilterBar
+          searchValue={search}
+          onSearchChange={(val) => {
+            setSearch(val);
             setCurrentPage(1);
           }}
-          placeholder="Search resources..."
-        />
-      </div>
-
-      <div className="filter-pills">
-        <button
-          onClick={() => {
+          searchPlaceholder="Search articles, video guides, or study tools..."
+          options={categoryOptions}
+          activeValue={activeCategory}
+          onSelectOption={(catId) => {
+            setActiveCategory(catId);
+            setCurrentPage(1);
+          }}
+          hasActiveFilters={
+            Boolean(search.trim()) || activeCategory !== "all"
+          }
+          onReset={() => {
+            setSearch("");
             setActiveCategory("all");
             setCurrentPage(1);
           }}
-          className={`pill ${activeCategory === "all" ? "active" : ""}`}
-        >
-          All Resources
-        </button>
-        {categories.map((cat) => (
-          <button
-            key={cat._id}
-            onClick={() => {
-              setActiveCategory(cat._id);
-              setCurrentPage(1);
-            }}
-            className={`pill ${activeCategory === cat._id ? "active" : ""}`}
-          >
-            {cat.categoryName}
-          </button>
-        ))}
-      </div>
+        />
 
       {loading && (
         <div className="resource-grid">
@@ -162,6 +193,7 @@ const Resources = () => {
           />
         </>
       )}
+      </div>
     </div>
   );
 };

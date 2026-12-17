@@ -41,11 +41,11 @@ const Pagination = ({
   };
 
   return (
-    <div className="mt-8 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <p className="text-sm text-slate-500">
-        Showing <strong className="text-slate-800">{startItem}</strong>–
-        <strong className="text-slate-800">{endItem}</strong> of{" "}
-        <strong className="text-slate-800">{totalItems}</strong>
+    <div className="mt-8 pt-5 border-t border-[#f0dff2] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p className="text-sm text-[#5b4d66]">
+        Showing <strong className="text-[#2d123f]">{startItem}</strong>–
+        <strong className="text-[#2d123f]">{endItem}</strong> of{" "}
+        <strong className="text-[#2d123f]">{totalItems}</strong>
       </p>
 
       <div className="flex items-center flex-wrap gap-1.5">
@@ -53,7 +53,7 @@ const Pagination = ({
           type="button"
           onClick={() => handleSelect(currentPage - 1)}
           disabled={currentPage === 1}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#f0dff2] bg-white text-sm font-medium text-[#2d123f] hover:bg-[#fdf3f9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <ChevronLeft size={16} />
           <span>Prev</span>
@@ -71,9 +71,17 @@ const Pagination = ({
               onClick={() => handleSelect(page)}
               className={`min-w-9 h-9 px-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                 page === currentPage
-                  ? "bg-indigo-600 text-white shadow-xs"
-                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                  ? "text-white shadow-xs"
+                  : "bg-white border border-[#f0dff2] text-[#2d123f] hover:bg-[#fdf3f9]"
               }`}
+              style={
+                page === currentPage
+                  ? {
+                      background:
+                        "linear-gradient(135deg, #8b2fc9 0%, #db2777 100%)"
+                    }
+                  : undefined
+              }
             >
               {page}
             </button>
@@ -84,7 +92,7 @@ const Pagination = ({
           type="button"
           onClick={() => handleSelect(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#f0dff2] bg-white text-sm font-medium text-[#2d123f] hover:bg-[#fdf3f9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>Next</span>
           <ChevronRight size={16} />

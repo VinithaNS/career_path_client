@@ -9,7 +9,7 @@ const AppShell = () => {
   const isDashboardRoute = pathname.endsWith("-dashboard");
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+    <div className="min-h-screen flex flex-col bg-[#fdf9fc] text-[#2d123f]">
       {!isDashboardRoute && <Navbar />}
 
       <main className="flex-1 min-h-[calc(100vh-80px)] w-full">

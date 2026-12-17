@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const rawApiUrl =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL || "https://career-path-ok54.onrender.com/api";
 
 export const API_BASE_URL = rawApiUrl.replace(/\/+$/, "");
 export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api$/, "");
@@ -58,7 +58,7 @@ const invalidateResourceCache = (url) => {
 export const createApiClient = () => {
   const instance = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 15000
+    timeout: 30000
   });
 
   instance.interceptors.request.use((config) => {

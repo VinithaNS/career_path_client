@@ -74,8 +74,8 @@ const TeacherDashboard = () => {
   return (
     <RoleDashboardLayout
       roleLabel="Teacher Panel"
-      sidebarGradient="linear-gradient(180deg, #451a03 0%, #78350f 100%)"
-      accentColor="#d97706"
+      sidebarGradient="linear-gradient(180deg, #2d123f 0%, #7e22ce 100%)"
+      accentColor="#9333ea"
       navItems={TEACHER_NAV}
       searchPlaceholder="Search students, classes..."
       searchValue={search}
