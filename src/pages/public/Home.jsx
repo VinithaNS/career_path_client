@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
 
@@ -7,17 +7,25 @@ import {
   ClipboardList,
   Briefcase,
   Building2,
+  GraduationCap,
   RefreshCw,
   ChevronRight
 } from "lucide-react";
 
 import { getHomeData } from "../../services/homeService";
+import { getActiveCourses, getAllDiplomas } from "../../services/educationService";
 import heroImage from "../../assets/images/heroImage.png";
+import CourseCard from "../../components/cards/CourseCard";
+import DiplomaCard from "../../components/cards/DiplomaCard";
+import DirectoryFilterBar from "../../components/common/DirectoryFilterBar";
+import Pagination from "../../components/common/Pagination";
 import CourseLearningPath from "../../components/courseLearningPath/CourseLearningPath";
-import DepartmentRoadmaps from "../../components/department/DepartmentRoadmap";
 import EleventhGroups from "../../components/eleventhGroup/EleventhGroups";
 
+import "../education/education.css";
 import "./home.css";
+
+const HOME_GRID_PAGE_SIZE = 6;
 
 const Home = () => {
   const navigate = useNavigate();
@@ -30,6 +38,21 @@ const Home = () => {
 
   const [statsLoading, setStatsLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // All Degree Programs state
+  const [degreeCourses, setDegreeCourses] = useState([]);
+  const [degreesLoading, setDegreesLoading] = useState(true);
+  const [degreeSearch, setDegreeSearch] = useState("");
+  const [degreeCategory, setDegreeCategory] = useState("All");
+  const [degreePage, setDegreePage] = useState(1);
+
+  // Polytechnic Diploma Courses state
+  const [diplomaCourses, setDiplomaCourses] = useState([]);
+  const [diplomasLoading, setDiplomasLoading] = useState(true);
+  const [diplomaSearch, setDiplomaSearch] = useState("");
+  const [diplomaCategory, setDiplomaCategory] = useState("All");
+  const [diplomaLateralOnly, setDiplomaLateralOnly] = useState(false);
+  const [diplomaPage, setDiplomaPage] = useState(1);
 
   const loadHomeData = async () => {
     const response = await getHomeData();
@@ -82,10 +105,107 @@ const Home = () => {
         if (isMounted) setStatsLoading(false);
       });
 
+    getActiveCourses()
+      .then((res) => {
+        if (!isMounted) return;
+        const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        setDegreeCourses(list);
+      })
+      .catch(() => {
+        if (isMounted) setDegreeCourses([]);
+      })
+      .finally(() => {
+        if (isMounted) setDegreesLoading(false);
+      });
+
+    getAllDiplomas()
+      .then((res) => {
+        if (!isMounted) return;
+        const list = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
+        setDiplomaCourses(list);
+      })
+      .catch(() => {
+        if (isMounted) setDiplomaCourses([]);
+      })
+      .finally(() => {
+        if (isMounted) setDiplomasLoading(false);
+      });
+
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const degreeCategoryOptions = useMemo(() => {
+    const counts = new Map();
+    degreeCourses.forEach((course) => {
+      const cat = (course.categoryId?.name || course.categoryName || "").trim();
+      if (cat) counts.set(cat, (counts.get(cat) || 0) + 1);
+    });
+    return [
+      { value: "All", label: "All", count: degreeCourses.length },
+      ...Array.from(counts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([name, count]) => ({ value: name, label: name, count }))
+    ];
+  }, [degreeCourses]);
+
+  const filteredDegreeCourses = useMemo(() => {
+    const q = degreeSearch.trim().toLowerCase();
+    return degreeCourses.filter((course) => {
+      const cat = (course.categoryId?.name || course.categoryName || "").trim();
+      const matchesCat = degreeCategory === "All" || cat === degreeCategory;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return `${course.courseName || ""} ${course.courseCode || ""} ${cat} ${course.shortDescription || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [degreeCourses, degreeCategory, degreeSearch]);
+
+  const paginatedDegreeCourses = useMemo(() => {
+    const start = (degreePage - 1) * HOME_GRID_PAGE_SIZE;
+    return filteredDegreeCourses.slice(start, start + HOME_GRID_PAGE_SIZE);
+  }, [filteredDegreeCourses, degreePage]);
+
+  const diplomaCategoryOptions = useMemo(() => {
+    const counts = new Map();
+    diplomaCourses.forEach((d) => {
+      const cat = (d.categoryName || d.stream || "Engineering & Technology").trim();
+      if (cat) counts.set(cat, (counts.get(cat) || 0) + 1);
+    });
+    return [
+      { value: "All", label: "All", count: diplomaCourses.length },
+      ...Array.from(counts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([name, count]) => ({ value: name, label: name, count }))
+    ];
+  }, [diplomaCourses]);
+
+  const filteredDiplomaCourses = useMemo(() => {
+    const q = diplomaSearch.trim().toLowerCase();
+    return diplomaCourses.filter((d) => {
+      const cat = (d.categoryName || d.stream || "Engineering & Technology").trim();
+      if (diplomaCategory !== "All" && cat !== diplomaCategory) return false;
+      if (diplomaLateralOnly) {
+        const scope = d?.lateralEntryScope;
+        const eligible =
+          typeof scope?.eligibleForDirectSecondYearBE === "boolean"
+            ? scope.eligibleForDirectSecondYearBE
+            : Boolean(scope?.isEligibleForEngineering);
+        if (!eligible) return false;
+      }
+      if (!q) return true;
+      return `${d.courseName || ""} ${d.courseCode || ""} ${cat} ${d.stream || ""} ${d.shortDescription || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [diplomaCourses, diplomaCategory, diplomaLateralOnly, diplomaSearch]);
+
+  const paginatedDiplomaCourses = useMemo(() => {
+    const start = (diplomaPage - 1) * HOME_GRID_PAGE_SIZE;
+    return filteredDiplomaCourses.slice(start, start + HOME_GRID_PAGE_SIZE);
+  }, [filteredDiplomaCourses, diplomaPage]);
 
   return (
     <section className="page">
@@ -212,42 +332,203 @@ const Home = () => {
       </section>
 
       {/* =====================================================
-          COLLEGE DEPARTMENTS & CAREER ROADMAPS SECTION
+          ALL DEGREE PROGRAMS SECTION
       ===================================================== */}
       <section
-        id="home-departments"
-        className="home-content-section department-roadmaps-section"
+        id="home-degree-programs"
+        className="home-content-section degree-programs-section"
       >
         <div className="home-section-header">
           <div className="home-section-title">
             <span className="section-badge department-badge">
-              COLLEGE DEPARTMENTS
+              HIGHER EDUCATION
             </span>
             <h2>
-              Department & Career <span>Roadmaps</span>
+              All Degree <span>Programs</span>
             </h2>
             <p>
-              Explore the top college departments, degree courses, and industry
-              career paths.
+              Browse accredited undergraduate degree programs, durations,
+              eligibility criteria, and career outcomes.
             </p>
           </div>
 
-          <Link to="/departments" className="section-view-all">
-            View All Roadmaps
+          <Link to="/education" className="section-view-all">
+            View All Programs ({degreeCourses.length})
             <ChevronRight size={18} />
           </Link>
         </div>
 
         <div className="home-page-content">
-          <DepartmentRoadmaps
-            embedded={true}
-            onViewRoadmap={(department) => {
-              navigate(`/departments/${department.slug}`);
+          <DirectoryFilterBar
+            searchValue={degreeSearch}
+            onSearchChange={(val) => {
+              setDegreeSearch(val);
+              setDegreePage(1);
             }}
-            onViewAll={() => {
-              navigate("/departments");
+            searchPlaceholder="Search degree name, code, or stream..."
+            options={degreeCategoryOptions}
+            activeValue={degreeCategory}
+            onSelectOption={(val) => {
+              setDegreeCategory(val);
+              setDegreePage(1);
             }}
+            hasActiveFilters={Boolean(degreeSearch.trim() || degreeCategory !== "All")}
+            onReset={() => {
+              setDegreeSearch("");
+              setDegreeCategory("All");
+              setDegreePage(1);
+            }}
+            maxVisibleOptions={8}
           />
+
+          {degreesLoading ? (
+            <div className="courses-grid" aria-busy="true">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="course-card animate-pulse"
+                  style={{ minHeight: 320, padding: 20 }}
+                >
+                  <div className="h-32 w-full rounded-xl bg-fuchsia-100/70 mb-4" />
+                  <div className="h-4 w-24 rounded bg-fuchsia-100/70 mb-2" />
+                  <div className="h-5 w-3/4 rounded bg-fuchsia-100/70 mb-3" />
+                  <div className="h-10 w-full rounded-xl bg-fuchsia-100/70 mt-auto" />
+                </div>
+              ))}
+            </div>
+          ) : paginatedDegreeCourses.length === 0 ? (
+            <div className="education-status">
+              No matching degree programs found.
+            </div>
+          ) : (
+            <>
+              <div className="courses-grid">
+                {paginatedDegreeCourses.map((course) => (
+                  <CourseCard
+                    key={course._id}
+                    course={course}
+                    onViewDetails={(id) => navigate(`/education/${id}`)}
+                  />
+                ))}
+              </div>
+              <Pagination
+                currentPage={degreePage}
+                totalItems={filteredDegreeCourses.length}
+                pageSize={HOME_GRID_PAGE_SIZE}
+                onPageChange={setDegreePage}
+                scrollOnChange={false}
+              />
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* =====================================================
+          POLYTECHNIC DIPLOMA COURSES SECTION
+      ===================================================== */}
+      <section
+        id="home-diploma-courses"
+        className="home-content-section diploma-courses-section"
+      >
+        <div className="home-section-header">
+          <div className="home-section-title">
+            <span className="section-badge groups-badge">
+              POST-10TH POLYTECHNIC
+            </span>
+            <h2>
+              Polytechnic Diploma <span>Courses</span>
+            </h2>
+            <p>
+              Explore 3-year technical diploma courses, job roles, and direct
+              2nd-year B.E./B.Tech. lateral entry pathways.
+            </p>
+          </div>
+
+          <Link to="/diploma-courses" className="section-view-all">
+            View All Diplomas ({diplomaCourses.length})
+            <ChevronRight size={18} />
+          </Link>
+        </div>
+
+        <div className="home-page-content">
+          <DirectoryFilterBar
+            searchValue={diplomaSearch}
+            onSearchChange={(val) => {
+              setDiplomaSearch(val);
+              setDiplomaPage(1);
+            }}
+            searchPlaceholder="Search polytechnic diploma, code, or skill..."
+            options={diplomaCategoryOptions}
+            activeValue={diplomaCategory}
+            onSelectOption={(val) => {
+              setDiplomaCategory(val);
+              setDiplomaPage(1);
+            }}
+            toggles={[
+              {
+                key: "lateral-entry",
+                label: "Lateral Entry (2nd Yr B.E/B.Tech)",
+                icon: GraduationCap,
+                active: diplomaLateralOnly,
+                onClick: () => {
+                  setDiplomaLateralOnly((prev) => !prev);
+                  setDiplomaPage(1);
+                }
+              }
+            ]}
+            hasActiveFilters={Boolean(
+              diplomaSearch.trim() ||
+                diplomaCategory !== "All" ||
+                diplomaLateralOnly
+            )}
+            onReset={() => {
+              setDiplomaSearch("");
+              setDiplomaCategory("All");
+              setDiplomaLateralOnly(false);
+              setDiplomaPage(1);
+            }}
+            maxVisibleOptions={8}
+          />
+
+          {diplomasLoading ? (
+            <div className="courses-grid" aria-busy="true">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="course-card animate-pulse"
+                  style={{ minHeight: 300, padding: 20 }}
+                >
+                  <div className="h-6 w-28 rounded bg-fuchsia-100/70 mb-4" />
+                  <div className="h-5 w-3/4 rounded bg-fuchsia-100/70 mb-3" />
+                  <div className="h-4 w-full rounded bg-fuchsia-100/70 mb-6" />
+                  <div className="h-10 w-full rounded-xl bg-fuchsia-100/70 mt-auto" />
+                </div>
+              ))}
+            </div>
+          ) : paginatedDiplomaCourses.length === 0 ? (
+            <div className="education-status">
+              No matching polytechnic diploma courses found.
+            </div>
+          ) : (
+            <>
+              <div className="courses-grid">
+                {paginatedDiplomaCourses.map((diploma) => (
+                  <DiplomaCard
+                    key={diploma._id}
+                    diploma={diploma}
+                    onViewDetails={(id) => navigate(`/diploma-courses/${id}`)}
+                  />
+                ))}
+              </div>
+              <Pagination
+                currentPage={diplomaPage}
+                totalItems={filteredDiplomaCourses.length}
+                pageSize={HOME_GRID_PAGE_SIZE}
+                onPageChange={setDiplomaPage}
+                scrollOnChange={false}
+              />
+            </>
+          )}
         </div>
       </section>
 

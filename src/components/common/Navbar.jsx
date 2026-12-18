@@ -144,12 +144,6 @@ export default function Navbar() {
           label: "Career Roadmaps",
           desc: "Structured learning milestones and preparation stages",
           icon: "🗺️"
-        },
-        {
-          to: "/top-companies",
-          label: "Hiring Companies",
-          desc: "Top recruiters and industry leaders",
-          icon: "🏢"
         }
       ]
     }

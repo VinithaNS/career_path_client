@@ -268,8 +268,13 @@
   border-top: 1px solid #f6ecfa;
 }
 
-.department-roadmaps-section {
+.department-roadmaps-section,
+.degree-programs-section {
   background: #ffffff;
+}
+
+.diploma-courses-section {
+  background: #fdf9fc;
 }
 
 .learning-path-section {

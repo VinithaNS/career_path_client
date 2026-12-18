@@ -52,9 +52,6 @@ const CareerDetails = lazy(() => import("../pages/careers/CareerDetails"));
 const CareerRoadmapDetail = lazy(() =>
   import("../pages/careers/CareerRoadmapDetail")
 );
-const TopCompaniesDirectory = lazy(() =>
-  import("../pages/careers/TopCompaniesDirectory")
-);
 const CollegeDetails = lazy(() => import("../pages/colleges/CollegeDetails"));
 const Colleges = lazy(() => import("../pages/colleges/Colleges"));
 const DepartmentsPage = lazy(() =>
@@ -202,7 +199,6 @@ const AppRoutes = () => {
 
         {/* Resources */}
         <Route path="/resources" element={<Resources />} />
-        <Route path="/top-companies" element={<TopCompaniesDirectory />} />
         {/* AI Tools */}
         <Route
           path="/ai-tools"

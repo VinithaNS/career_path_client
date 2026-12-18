@@ -23,7 +23,8 @@ const Pagination = ({
   currentPage,
   totalItems,
   pageSize = 9,
-  onPageChange
+  onPageChange,
+  scrollOnChange = true
 }) => {
   const totalPages = Math.ceil(totalItems / pageSize);
   if (totalPages <= 1) return null;
@@ -37,7 +38,9 @@ const Pagination = ({
       return;
     }
     onPageChange(nextPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (scrollOnChange) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (

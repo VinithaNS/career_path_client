@@ -100,13 +100,28 @@ export default function Footer() {
             <li>
               Email:{" "}
               <a
-                href="mailto:support@careerpath.com"
+                href="mailto:vinithaneyashree0738@gmail.com"
                 className="text-purple-300 hover:underline"
               >
-                support@careerpath.com
+                vinithaneyashree0738@gmail.com
               </a>
             </li>
-            <li>Phone: +91 9626597049</li>
+            <li>
+              Phone:{" "}
+              <a
+                href="tel:+919626597049"
+                className="text-purple-300 hover:underline"
+              >
+                +91 9626597049
+              </a>
+              {", "}
+              <a
+                href="tel:+918438265081"
+                className="text-purple-300 hover:underline"
+              >
+                +91 8438265081
+              </a>
+            </li>
             <li>Location: Coimbatore, Tamil Nadu, India</li>
           </ul>
         </div>
