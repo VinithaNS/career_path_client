@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const rawApiUrl =
-  import.meta.env.VITE_API_URL || "https://career-path-ok54.onrender.com/api";
+  import.meta.env.VITE_API_URL || "https://career-path-2gkq.onrender.com/api";
 
 export const API_BASE_URL = rawApiUrl.replace(/\/+$/, "");
 export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api$/, "");

@@ -3,8 +3,6 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   GraduationCap,
-  Building2,
-  Wrench,
   RefreshCw
 } from "lucide-react";
 
@@ -12,7 +10,7 @@ import { fetchAllDepartments } from "../../services/departmentService";
 
 import "./DepartmentRoadmaps.css";
 
-const DepartmentRoadmaps = ({ embedded = false, onViewRoadmap, onViewAll }) => {
+const DepartmentRoadmaps = ({ embedded = false, onViewRoadmap }) => {
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { School, ArrowRight } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { createStudentProfile } from "../../services/studentService";
 import { useAuth } from "../../pages/context/AuthContext";
@@ -11,6 +11,7 @@ import "./Auth.css";
 
 const CompleteProfile = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { refreshStudentProfile } = useAuth();
 
   const [form, setForm] = useState({
@@ -35,9 +36,13 @@ const CompleteProfile = () => {
       setLoading(true);
       const response = await createStudentProfile(form);
 
-      if (response?.success) {
+      if (response?.success || response?._id) {
         await refreshStudentProfile();
-        navigate("/");
+        const from = location.state?.from;
+        const returnPath = from?.pathname
+          ? `${from.pathname}${from.search || ""}`
+          : "/";
+        navigate(returnPath, { replace: true });
       } else {
         setError(response?.message || "Unable to save profile.");
       }

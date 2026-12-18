@@ -1,6 +1,7 @@
 // src/pages/ai/AIRecommendation.jsx
 
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   Sparkles,
@@ -22,10 +23,15 @@ import {
   getStudentRecommendations,
   createRecommendation
 } from "../../services/aiRecommendationService";
+import { useAuth } from "../../pages/context/AuthContext";
 
 import "./AIRecommendation.css";
 
 const AIRecommendation = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { user, studentProfile } = useAuth() || {};
+
   const [recommendation, setRecommendation] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
 
@@ -33,35 +39,40 @@ const AIRecommendation = () => {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
 
-  const getStudentId = () => {
-    return localStorage.getItem("studentId") || localStorage.getItem("userId");
-  };
+  const studentId =
+    user?.id ||
+    user?._id ||
+    studentProfile?.userId ||
+    studentProfile?._id ||
+    null;
+
+  const resultIdFromUrl = searchParams.get("resultId");
 
   const fetchRecommendation = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
 
-      const studentId = getStudentId();
-
       if (!studentId) {
-        setError("Student information not found.");
+        setError("Student information not found. Please log in again.");
         return;
       }
 
-      const response = await getLatestRecommendation(studentId);
+      const [latestResponse, historyResponse] = await Promise.all([
+        getLatestRecommendation(studentId),
+        getStudentRecommendations(studentId).catch(() => ({ success: false }))
+      ]);
 
-      if (response.success) {
-        setRecommendation(response.data || null);
+      if (latestResponse?.success) {
+        setRecommendation(latestResponse.data || null);
+      } else if (latestResponse?._id) {
+        setRecommendation(latestResponse);
       } else {
         setRecommendation(null);
-        setError(response.message || "No recommendation found.");
       }
 
-      const historyResponse = await getStudentRecommendations(studentId);
-
-      if (historyResponse.success) {
-        setRecommendations(historyResponse.data || []);
+      if (historyResponse?.success) {
+        setRecommendations(Array.isArray(historyResponse.data) ? historyResponse.data : []);
       }
     } catch (err) {
       console.error("AI Recommendation Error:", err);
@@ -72,44 +83,40 @@ const AIRecommendation = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [studentId]);
 
   const handleGenerateRecommendation = async () => {
     try {
       setGenerating(true);
       setError("");
 
-      const studentId = getStudentId();
-
       if (!studentId) {
         setError("Student information not found.");
         return;
       }
 
-      const assessmentResultId = localStorage.getItem("assessmentResultId");
-
-      if (!assessmentResultId) {
-        setError(
-          "Please complete your career assessment before generating a recommendation."
-        );
-        return;
-      }
+      const assessmentResultId =
+        resultIdFromUrl || localStorage.getItem("lastAssessmentResultId") || undefined;
 
       const response = await createRecommendation({
         studentId,
-        assessmentResultId
+        ...(assessmentResultId ? { assessmentResultId } : {})
       });
 
-      if (response.success) {
-        setRecommendation(response.data);
+      const createdRec = response?.data || (response?._id ? response : null);
 
-        const historyResponse = await getStudentRecommendations(studentId);
+      if (createdRec) {
+        setRecommendation(createdRec);
 
-        if (historyResponse.success) {
-          setRecommendations(historyResponse.data || []);
+        const historyResponse = await getStudentRecommendations(studentId).catch(() => ({
+          success: false
+        }));
+
+        if (historyResponse?.success) {
+          setRecommendations(Array.isArray(historyResponse.data) ? historyResponse.data : []);
         }
       } else {
-        setError(response.message || "Unable to generate recommendation.");
+        setError(response?.message || "Unable to generate recommendation.");
       }
     } catch (err) {
       console.error("Generate Recommendation Error:", err);
@@ -183,7 +190,10 @@ const AIRecommendation = () => {
     );
   }
 
-  const recommendedCareers = recommendation?.recommendedCareers || [];
+  const recommendedCareers =
+    recommendation?.careerRecommendations ||
+    recommendation?.recommendedCareers ||
+    [];
   const strengths = recommendation?.studentStrengths || [];
   const recommendedSkills = recommendation?.recommendedSkills || [];
   const learningPath = recommendation?.suggestedLearningPath || [];
@@ -394,8 +404,16 @@ const AIRecommendation = () => {
                       )}
                     </div>
 
-                    <button type="button" className="career-explore-btn">
-                      Explore Career
+                    <button
+                      type="button"
+                      className="career-explore-btn"
+                      onClick={() => {
+                        const targetId =
+                          career.career?._id || career.career?.careerName || career.careerName;
+                        navigate(targetId ? `/careers/${encodeURIComponent(targetId)}` : "/careers");
+                      }}
+                    >
+                      Explore Career &amp; Roadmap
                       <ArrowRight size={17} />
                     </button>
                   </div>

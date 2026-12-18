@@ -177,6 +177,36 @@ const CareerRoadmapDetail = () => {
           </div>
         ))}
       </div>
+
+      {/* Next Steps */}
+      <div className="career-step-card mt-8">
+        <h3 className="text-lg font-bold text-gray-900 mb-3">
+          Next Steps After Exploring This Roadmap
+        </h3>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/education/learning-path")}
+            className="px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold rounded-xl border border-purple-200 cursor-pointer transition-colors"
+          >
+            Subjects &amp; Learning Videos &rarr;
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/exams")}
+            className="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200 cursor-pointer transition-colors"
+          >
+            Relevant Competitive Exams &rarr;
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/assessments")}
+            className="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold rounded-xl border border-teal-200 cursor-pointer transition-colors"
+          >
+            Test Your Readiness (Assessments) &rarr;
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

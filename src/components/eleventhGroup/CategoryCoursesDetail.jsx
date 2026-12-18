@@ -66,8 +66,16 @@ const CategoryCoursesDetail = () => {
     };
   }, [decodedCategory]);
 
-  // Universal Smart Matching Handler mapping any course across all streams to its specific Roadmap
   const handleCourseClick = (course) => {
+    if (course?._id) {
+      navigate(`/degrees/${course._id}`);
+      return;
+    }
+    handleCourseRoadmapClick(course);
+  };
+
+  // Universal Smart Matching Handler mapping any course across all streams to its specific Roadmap
+  const handleCourseRoadmapClick = (course) => {
     const courseNameLower = (course.courseName || "").toLowerCase();
     const courseCodeLower = (
       course.code ||
@@ -263,10 +271,30 @@ const CategoryCoursesDetail = () => {
                     </h4>
                   </div>
                   <div className="category-course-footer">
-                    <span style={{ fontSize: "12px", color: "#9ca3af" }}>
-                      View Career Roadmap
+                    <span style={{ fontSize: "12px", color: "#6b7280", fontWeight: 600 }}>
+                      Explore Degree &amp; Colleges
                     </span>
-                    <ChevronRight size={16} style={{ color: "#0f766e" }} />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCourseRoadmapClick(course);
+                      }}
+                      style={{
+                        background: "transparent",
+                        border: "none",
+                        color: "#7c3aed",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        padding: 0
+                      }}
+                    >
+                      Roadmap <ChevronRight size={15} />
+                    </button>
                   </div>
                 </div>
               );

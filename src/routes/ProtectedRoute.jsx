@@ -1,9 +1,10 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 
 const ProtectedRoute = ({ children, requireProfile = false }) => {
   const { user, studentProfile, loading } = useAuth() || {};
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -15,11 +16,11 @@ const ProtectedRoute = ({ children, requireProfile = false }) => {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (requireProfile && user.role === "student" && !studentProfile) {
-    return <Navigate to="/complete-profile" replace />;
+    return <Navigate to="/complete-profile" state={{ from: location }} replace />;
   }
 
   return children;

@@ -203,6 +203,36 @@ const CareerDetails = () => {
           </p>
         </div>
       </div>
+
+      {/* Next Steps in Student Guidance Flow */}
+      <div className="career-info-card mt-8">
+        <h3 className="text-lg font-bold text-gray-900 mb-3">
+          Continue Your Career Preparation
+        </h3>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/education/learning-path")}
+            className="px-4 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold rounded-xl border border-purple-200 cursor-pointer transition-colors"
+          >
+            Subjects &amp; Learning Path &rarr;
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/exams")}
+            className="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200 cursor-pointer transition-colors"
+          >
+            Competitive &amp; Govt Exams &rarr;
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/assessments")}
+            className="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold rounded-xl border border-teal-200 cursor-pointer transition-colors"
+          >
+            Take Skill Assessment &rarr;
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

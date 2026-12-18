@@ -4,13 +4,11 @@ import { useParams, useNavigate } from "react-router-dom";
 
 import {
   ArrowLeft,
-  Building2,
   GraduationCap,
   Briefcase,
   Map,
   ArrowRight,
   RefreshCw,
-  Sparkles,
   CheckCircle2,
   BookOpen
 } from "lucide-react";
@@ -101,13 +99,18 @@ const DepartmentDetails = () => {
     try {
       setActionLoading(title);
       const res = await getRoadmapByTitle(title);
-      if (res?.data?._id) {
-        navigate(`/roadmap/${res.data._id}`);
+      const resolvedId = res?.data?._id || res?._id;
+      if (resolvedId) {
+        navigate(`/roadmap/${resolvedId}`);
       } else {
-        navigate("/roadmap");
+        navigate(`/careers/roadmap/${encodeURIComponent(title)}`, {
+          state: { careerName: title }
+        });
       }
     } catch {
-      navigate("/roadmap");
+      navigate(`/careers/roadmap/${encodeURIComponent(title)}`, {
+        state: { careerName: title }
+      });
     } finally {
       setActionLoading(null);
     }

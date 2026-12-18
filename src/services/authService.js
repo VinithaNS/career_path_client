@@ -21,7 +21,7 @@ export const registerUser = async (userData) => {
 };
 
 export const getCurrentUser = async () => {
-  const response = await API.get("/students/me");
+  const response = await API.get("/students/me", { cache: false });
   return response.data;
 };
 
@@ -30,13 +30,13 @@ export const updateUserProfile = async (profileData) => {
   return response.data;
 };
 
-// Add this method to satisfy MyProfile.jsx
-export const uploadAvatar = async (formData) => {
-  const response = await API.post("/students/upload-avatar", formData, {
-    headers: {
-      "Content-Type": "multipart/form-data"
-    }
-  });
+export const uploadAvatar = async (fileOrFormData) => {
+  let payload = fileOrFormData;
+  if (!(fileOrFormData instanceof FormData)) {
+    payload = new FormData();
+    payload.append("avatar", fileOrFormData);
+  }
+  const response = await API.post("/students/upload-avatar", payload);
   return response.data;
 };
 

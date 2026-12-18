@@ -54,11 +54,14 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await getMyStudentProfile();
       const profile =
-        response?.data || (response?._id ? response : null);
+        response?.studentProfile ??
+        response?.data?.studentProfile ??
+        (response?._id && !response?.email ? response : null);
       if (profile) {
         persistStudentProfile(profile);
         return profile;
       }
+      persistStudentProfile(null);
     } catch {
       persistStudentProfile(null);
     }

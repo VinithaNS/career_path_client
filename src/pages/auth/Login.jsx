@@ -32,7 +32,16 @@ const Login = () => {
 
       if (response?.success) {
         const userRole = response?.data?.user?.role || response?.user?.role;
-        navigate(getDashboardPathForRole(userRole), { replace: true });
+        const fromLocation = location.state?.from;
+        const returnPath =
+          fromLocation?.pathname &&
+          !["/login", "/register"].includes(fromLocation.pathname)
+            ? `${fromLocation.pathname}${fromLocation.search || ""}`
+            : null;
+
+        navigate(returnPath || getDashboardPathForRole(userRole), {
+          replace: true
+        });
       } else {
         setError(response?.message || "Login failed.");
       }

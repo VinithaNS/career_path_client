@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -182,7 +182,7 @@ export default function CourseLearningPath({ embedded = false }) {
             recommended: res.data.recommended || []
           });
         }
-      } catch (err) {
+      } catch {
         // videos are supplementary — fail quietly, detail card still renders
       } finally {
         setVideosLoading(false);

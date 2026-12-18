@@ -14,17 +14,18 @@ import {
   Target
 } from "lucide-react";
 
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { startAssessment } from "../../services/assessmentAttemptService";
 import { getAssessmentById } from "../../services/assessmentService";
-import { getCurrentStudentId } from "../../utils/auth";
+import { getCurrentStudentId, isLoggedIn } from "../../utils/auth";
 
 import "./AssessmentDetails.css";
 
 const AssessmentDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [assessment, setAssessment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -73,8 +74,13 @@ const AssessmentDetails = () => {
   const handleStart = async () => {
     const studentId = getCurrentStudentId();
 
-    if (!studentId) {
-      setError("Please log in to take this assessment.");
+    if (!isLoggedIn() || !studentId) {
+      navigate("/login", {
+        state: {
+          from: location,
+          message: "Please log in to continue to your assessment."
+        }
+      });
       return;
     }
 

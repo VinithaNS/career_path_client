@@ -7,7 +7,6 @@ import {
   FileText,
   LayoutDashboard,
   Plus,
-  User,
   Users
 } from "lucide-react";
 import {
@@ -36,8 +35,7 @@ const COUNSELOR_NAV = [
   { label: "My Sessions", to: "/counselor-dashboard", icon: Calendar },
   { label: "Career Guidance", to: "/careers", icon: Compass },
   { label: "Assessments", to: "/assessments", icon: Award },
-  { label: "Resources", to: "/resources", icon: BookOpen },
-  { label: "Profile", to: "/profile", icon: User }
+  { label: "Resources", to: "/resources", icon: BookOpen }
 ];
 
 const CounselorDashboard = () => {

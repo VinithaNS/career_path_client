@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { getTopCompanies } from "../../services/topCompanyService";
+import EmptyState from "../../components/common/EmptyState";
 import Loading from "../../components/common/Loading";
 
 const SECTORS = [
@@ -71,43 +72,50 @@ const TopCompaniesDirectory = () => {
   const [totalCount, setTotalCount] = useState(0);
 
   useEffect(() => {
-    fetchCompanies();
-  }, [selectedSector, selectedQualification, searchQuery, currentPage]);
+    let cancelled = false;
 
-  const fetchCompanies = async () => {
-    setLoading(true);
-    try {
-      const response = await getTopCompanies({
-        sector: selectedSector,
-        qualification: selectedQualification,
-        search: searchQuery,
-        page: currentPage,
-        limit: 12
+    getTopCompanies({
+      sector: selectedSector,
+      qualification: selectedQualification,
+      search: searchQuery,
+      page: currentPage,
+      limit: 12
+    })
+      .then((response) => {
+        if (!cancelled && response?.success) {
+          setCompanies(response.data || []);
+          setTotalPages(response.totalPages || 1);
+          setTotalCount(response.total || 0);
+        }
+      })
+      .catch((error) => {
+        console.error("Error fetching companies:", error);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
       });
 
-      if (response?.success) {
-        setCompanies(response.data || []);
-        setTotalPages(response.totalPages || 1);
-        setTotalCount(response.total || 0);
-      }
-    } catch (error) {
-      console.error("Error fetching companies:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSector, selectedQualification, searchQuery, currentPage]);
 
   const handleSearchChange = (e) => {
+    setLoading(true);
     setSearchQuery(e.target.value);
     setCurrentPage(1);
   };
 
   const handleSectorChange = (sector) => {
+    setLoading(true);
     setSelectedSector(sector);
     setCurrentPage(1);
   };
 
   const handleQualificationChange = (e) => {
+    setLoading(true);
     setSelectedQualification(e.target.value);
     setCurrentPage(1);
   };

@@ -135,10 +135,19 @@ const AssessmentResult = () => {
           </button>
           <button
             type="button"
-            className="result-btn primary"
+            className="result-btn secondary"
             onClick={() => navigate(`/assessments/${result.assessment?._id}`)}
           >
             Retake Assessment
+          </button>
+          <button
+            type="button"
+            className="result-btn primary"
+            onClick={() =>
+              navigate(`/ai-tools/recommendation?resultId=${result._id || resultId}`)
+            }
+          >
+            Get Career &amp; Skill Recommendations
           </button>
         </div>
       </div>

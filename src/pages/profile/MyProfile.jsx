@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Camera, Save, User } from "lucide-react";
 
@@ -8,13 +9,17 @@ import {
   updateUserProfile,
   uploadAvatar
 } from "../../services/authService";
-import { updateStudentProfile } from "../../services/studentService";
+import {
+  createStudentProfile,
+  updateStudentProfile
+} from "../../services/studentService";
 import { useAuth } from "../../pages/context/AuthContext";
 
 import "./MyProfile.css";
 
 const MyProfile = () => {
   const {
+    user: authUser,
     loading: authLoading,
     studentProfile,
     updateLocalUser,
@@ -33,16 +38,30 @@ const MyProfile = () => {
         const response = await getCurrentUser();
         if (!isMounted) return;
 
-        if (response?.success) {
+        if (response?.success && response?.data) {
           setUserData(response.data);
+          return;
+        }
+
+        if (response?.userId || response?._id || response?.email) {
+          setUserData(response.userId || response);
+          return;
+        }
+
+        if (authUser) {
+          setUserData(authUser);
         } else {
           setError(response?.message || "Unable to load your profile.");
         }
       } catch (err) {
         if (!isMounted) return;
-        setError(
-          err?.response?.data?.message || "Unable to load your profile."
-        );
+        if (authUser) {
+          setUserData(authUser);
+        } else {
+          setError(
+            err?.response?.data?.message || "Unable to load your profile."
+          );
+        }
       } finally {
         if (isMounted) setLoadingUser(false);
       }
@@ -52,7 +71,7 @@ const MyProfile = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [authUser]);
 
   if (authLoading || loadingUser) {
     return (
@@ -74,10 +93,13 @@ const MyProfile = () => {
     );
   }
 
+  const resolvedStudentProfile = userData?.studentProfile || studentProfile;
+
   return (
     <ProfileForm
+      key={`${userData?._id || userData?.id || "user"}-${resolvedStudentProfile?._id || "no-student"}`}
       user={userData}
-      studentProfile={studentProfile}
+      studentProfile={resolvedStudentProfile}
       updateLocalUser={updateLocalUser}
       refreshStudentProfile={refreshStudentProfile}
     />
@@ -90,7 +112,17 @@ const ProfileForm = ({
   updateLocalUser,
   refreshStudentProfile
 }) => {
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const [form, setForm] = useState({
     firstName: user?.firstName || "",
@@ -119,7 +151,13 @@ const ProfileForm = ({
 
   const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be 5MB or less.");
+      return;
+    }
 
     setError("");
     setMessage("");
@@ -127,16 +165,27 @@ const ProfileForm = ({
     try {
       setUploading(true);
       const response = await uploadAvatar(file);
+      const uploadedPath = response?.data?.avatarUrl || response?.avatarUrl;
 
-      if (response?.success) {
-        setAvatarUrl(response.data.avatarUrl);
-        updateLocalUser({ avatarUrl: response.data.avatarUrl });
+      if (response?.success && uploadedPath) {
+        setAvatarUrl(uploadedPath);
+        updateLocalUser({ avatarUrl: uploadedPath });
         setMessage("Profile photo updated.");
       } else {
         setError(response?.message || "Upload failed.");
       }
     } catch (err) {
-      setError(err?.response?.data?.message || "Upload failed.");
+      if (err?.response?.status === 404) {
+        setError(
+          "Photo upload route (/api/students/upload-avatar) is not deployed on the configured backend server yet."
+        );
+      } else {
+        setError(
+          err?.response?.data?.message ||
+            err?.response?.data?.error ||
+            "Upload failed."
+        );
+      }
     } finally {
       setUploading(false);
     }
@@ -150,43 +199,101 @@ const ProfileForm = ({
     try {
       setSaving(true);
 
-      const userResponse = await updateUserProfile({
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        mobile: form.mobile
-      });
+      let accountUpdateUnsupported = false;
 
-      if (!userResponse?.success) {
-        setError(userResponse?.message || "Unable to update profile.");
-        return;
-      }
-
-      updateLocalUser({
-        firstName: userResponse.data.firstName,
-        lastName: userResponse.data.lastName,
-        email: userResponse.data.email,
-        mobile: userResponse.data.mobile
-      });
-
-      if (studentProfile?._id) {
-        const studentResponse = await updateStudentProfile(studentProfile._id, {
-          address: form.address,
-          city: form.city,
-          state: form.state,
-          schoolName: form.schoolName,
-          currentClass: form.currentClass,
-          stream: form.stream
+      try {
+        const userResponse = await updateUserProfile({
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          mobile: form.mobile
         });
 
-        if (studentResponse?.success) {
+        const updatedUser = userResponse?.data || (userResponse?._id ? userResponse : null);
+
+        if (userResponse?.success === false || !updatedUser) {
+          setError(userResponse?.message || "Unable to update profile.");
+          return;
+        }
+
+        updateLocalUser({
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          email: updatedUser.email,
+          mobile: updatedUser.mobile
+        });
+      } catch (userErr) {
+        const rawMsg = String(
+          userErr?.response?.data?.message ||
+            userErr?.response?.data?.error ||
+            ""
+        );
+        const isLegacyRouteMismatch =
+          userErr?.response?.status === 404 ||
+          rawMsg.includes('Cast to ObjectId failed for value "update"');
+
+        if (isLegacyRouteMismatch) {
+          accountUpdateUnsupported = true;
+        } else {
+          throw userErr;
+        }
+      }
+
+      const academicPayload = {
+        address: form.address,
+        city: form.city,
+        state: form.state,
+        schoolName: form.schoolName,
+        currentClass: form.currentClass,
+        stream: form.stream
+      };
+
+      const hasAcademicData = Object.values(academicPayload).some((v) =>
+        Boolean(String(v || "").trim())
+      );
+
+      let studentSaved = false;
+
+      if (studentProfile?._id) {
+        const studentResponse = await updateStudentProfile(
+          studentProfile._id,
+          academicPayload
+        );
+        if (studentResponse?.success || studentResponse?._id || studentResponse?.data?._id) {
+          studentSaved = true;
+          await refreshStudentProfile();
+        }
+      } else if (hasAcademicData || user?.role === "student") {
+        const createdRes = await createStudentProfile(academicPayload);
+        if (createdRes?.success || createdRes?._id || createdRes?.data?._id) {
+          studentSaved = true;
           await refreshStudentProfile();
         }
       }
 
+      if (accountUpdateUnsupported) {
+        if (studentSaved) {
+          setMessage(
+            "Academic details updated. Account details route (/api/students/update) is not available on the configured backend server yet."
+          );
+        } else {
+          setError(
+            "Backend server does not have the latest profile update route (/api/students/update). Deploy the updated backend or use the local server."
+          );
+        }
+        return;
+      }
+
       setMessage("Profile updated successfully.");
+      redirectTimerRef.current = setTimeout(() => {
+        navigate("/", { replace: true });
+      }, 600);
     } catch (err) {
-      setError(err?.response?.data?.message || "Unable to update profile.");
+      setError(
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          "Unable to update profile."
+      );
     } finally {
       setSaving(false);
     }
@@ -204,7 +311,14 @@ const ProfileForm = ({
           <div className="avatar-section">
             <div className="avatar-wrapper" onClick={handleAvatarClick}>
               {avatarUrl ? (
-                <img src={`${SERVER_BASE_URL}${avatarUrl}`} alt="Profile" />
+                <img
+                  src={
+                    avatarUrl.startsWith("http")
+                      ? avatarUrl
+                      : `${SERVER_BASE_URL}${avatarUrl}`
+                  }
+                  alt="Profile"
+                />
               ) : (
                 <User size={36} />
               )}

@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { ArrowLeft, Home, ChevronRight } from "lucide-react";
 
@@ -12,7 +12,6 @@ const PageHeader = ({
   breadcrumbs = []
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const handleBack = () => {
     if (window.history.length > 2) {

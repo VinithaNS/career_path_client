@@ -13,8 +13,7 @@ import {
   LayoutDashboard,
   Map,
   Plus,
-  Sparkles,
-  User
+  Sparkles
 } from "lucide-react";
 
 import RoleDashboardLayout from "../../components/layouts/RoleDashboardLayout";
@@ -33,8 +32,7 @@ const STUDENT_NAV = [
   { label: "Courses", to: "/education", icon: BookOpen },
   { label: "Colleges", to: "/colleges", icon: Building2 },
   { label: "Exams", to: "/exams", icon: ClipboardList },
-  { label: "Resources", to: "/resources", icon: Briefcase },
-  { label: "Profile", to: "/profile", icon: User }
+  { label: "Resources", to: "/resources", icon: Briefcase }
 ];
 
 const StudentDashboard = () => {

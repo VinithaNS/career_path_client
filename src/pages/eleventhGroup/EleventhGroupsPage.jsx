@@ -1,5 +1,3 @@
-import { GraduationCap } from "lucide-react";
-
 import EleventhGroups from "../../components/eleventhGroup/EleventhGroups";
 
 import "./eleventhGroupsPage.css";
@@ -8,10 +6,6 @@ const EleventhGroupsPage = () => {
   return (
     <section className="page eleventh-groups-page">
       <div className="eleventh-groups-page-header">
-        <div className="eleventh-groups-page-icon">
-          {/* <GraduationCap size={28} /> */}
-        </div>
-
         <div>
           <span className="eleventh-groups-page-eyebrow">
             START WITH YOUR 11TH GRADE

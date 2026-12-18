@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Map,
   TrendingUp,
-  User,
   Users
 } from "lucide-react";
 import {
@@ -31,8 +30,7 @@ const PARENT_NAV = [
   { label: "Career Roadmaps", to: "/roadmap", icon: Map },
   { label: "Courses", to: "/education", icon: BookOpen },
   { label: "Colleges", to: "/colleges", icon: Building2 },
-  { label: "Exams", to: "/exams", icon: ClipboardList },
-  { label: "Profile", to: "/profile", icon: User }
+  { label: "Exams", to: "/exams", icon: ClipboardList }
 ];
 
 const ParentDashboard = () => {

@@ -73,13 +73,18 @@ const CourseDetails = () => {
   const handleRoleClick = async (roleTitle) => {
     try {
       const res = await getRoadmapByTitle(roleTitle);
-      if (res?.data?._id) {
-        navigate(`/roadmap/${res.data._id}`);
+      const roadmapId = res?.data?._id || res?._id;
+      if (roadmapId) {
+        navigate(`/roadmap/${roadmapId}`);
       } else {
-        navigate("/roadmap");
+        navigate(`/careers/roadmap/${encodeURIComponent(roleTitle)}`, {
+          state: { careerName: roleTitle }
+        });
       }
     } catch {
-      navigate("/roadmap");
+      navigate(`/careers/roadmap/${encodeURIComponent(roleTitle)}`, {
+        state: { careerName: roleTitle }
+      });
     }
   };
 

@@ -8,13 +8,48 @@ import { getDashboardPathForRole } from "../../utils/roleRedirect";
 import "./Navbar.css";
 export default function Navbar() {
   const { user, logout } = useContext(AuthContext) || {};
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [desktopMenu, setDesktopMenu] = useState(null);
-  const [mobileSubmenu, setMobileSubmenu] = useState(null);
+  const location = useLocation();
+  const [menuState, setMenuState] = useState({
+    pathname: "",
+    mobile: false,
+    desktop: null,
+    submenu: null
+  });
   const [scrolled, setScrolled] = useState(false);
 
   const navRef = useRef(null);
-  const location = useLocation();
+
+  const isSamePath = menuState.pathname === location.pathname;
+  const mobileMenuOpen = isSamePath ? menuState.mobile : false;
+  const desktopMenu = isSamePath ? menuState.desktop : null;
+  const mobileSubmenu = isSamePath ? menuState.submenu : null;
+
+  const setMobileMenuOpen = (mobile) =>
+    setMenuState((prev) => ({
+      ...(prev.pathname === location.pathname
+        ? prev
+        : { desktop: null, submenu: null }),
+      pathname: location.pathname,
+      mobile
+    }));
+
+  const setDesktopMenu = (desktop) =>
+    setMenuState((prev) => ({
+      ...(prev.pathname === location.pathname
+        ? prev
+        : { mobile: false, submenu: null }),
+      pathname: location.pathname,
+      desktop
+    }));
+
+  const setMobileSubmenu = (submenu) =>
+    setMenuState((prev) => ({
+      ...(prev.pathname === location.pathname
+        ? prev
+        : { mobile: false, desktop: null }),
+      pathname: location.pathname,
+      submenu
+    }));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -23,21 +58,14 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setDesktopMenu(null);
-    setMobileSubmenu(null);
-  }, [location.pathname]);
-
-  useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setDesktopMenu(null);
+        setMenuState((prev) => ({ ...prev, desktop: null }));
       }
     };
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        setDesktopMenu(null);
-        setMobileMenuOpen(false);
+        setMenuState((prev) => ({ ...prev, desktop: null, mobile: false }));
       }
     };
     document.addEventListener("mousedown", handleClickOutside);

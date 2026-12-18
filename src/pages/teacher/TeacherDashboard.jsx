@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   Plus,
   TrendingUp,
-  User,
   Users
 } from "lucide-react";
 import {
@@ -31,8 +30,7 @@ const TEACHER_NAV = [
   { label: "My Students", to: "/teacher-dashboard", icon: Users },
   { label: "Assessments", to: "/assessments", icon: Award },
   { label: "Progress Reports", to: "/roadmap", icon: TrendingUp },
-  { label: "Resources", to: "/resources", icon: BookOpen },
-  { label: "Profile", to: "/profile", icon: User }
+  { label: "Resources", to: "/resources", icon: BookOpen }
 ];
 
 const TeacherDashboard = () => {

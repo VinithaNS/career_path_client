@@ -4,6 +4,8 @@ const normalizeLabel = (value) =>
   String(value || "")
     .toLowerCase()
     .replace(/\b(career|roadmap|path|guide|complete)\b/g, " ")
+    .replace(/\b(developer|development)\b/g, "dev")
+    .replace(/\b(engineer|engineering)\b/g, "eng")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 

@@ -141,6 +141,7 @@ const TakeAssessment = () => {
 
       const existingResultId = completeResponse?.data?.result?._id;
       if (existingResultId) {
+        localStorage.setItem("lastAssessmentResultId", existingResultId);
         navigate(`/assessments/results/${existingResultId}`, {
           replace: true
         });
@@ -150,6 +151,9 @@ const TakeAssessment = () => {
       const resultResponse = await createAssessmentResult({ attemptId });
 
       if (resultResponse?.success) {
+        if (resultResponse.data?._id) {
+          localStorage.setItem("lastAssessmentResultId", resultResponse.data._id);
+        }
         navigate(`/assessments/results/${resultResponse.data._id}`, {
           replace: true
         });
