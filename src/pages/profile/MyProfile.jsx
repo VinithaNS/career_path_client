@@ -106,6 +106,49 @@ const MyProfile = () => {
   );
 };
 
+const compressAvatarImage = (file, maxDim = 320, quality = 0.82) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            resolve(
+              new File([blob], "avatar.jpg", { type: "image/jpeg" })
+            );
+          },
+          "image/jpeg",
+          quality
+        );
+      } catch {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+
 const ProfileForm = ({
   user,
   studentProfile,
@@ -164,7 +207,8 @@ const ProfileForm = ({
 
     try {
       setUploading(true);
-      const response = await uploadAvatar(file);
+      const optimizedFile = await compressAvatarImage(file);
+      const response = await uploadAvatar(optimizedFile);
       const uploadedPath = response?.data?.avatarUrl || response?.avatarUrl;
 
       if (response?.success && uploadedPath) {
@@ -313,7 +357,8 @@ const ProfileForm = ({
               {avatarUrl ? (
                 <img
                   src={
-                    avatarUrl.startsWith("http")
+                    avatarUrl.startsWith("http") ||
+                    avatarUrl.startsWith("data:")
                       ? avatarUrl
                       : `${SERVER_BASE_URL}${avatarUrl}`
                   }

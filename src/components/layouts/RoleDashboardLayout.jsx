@@ -35,7 +35,7 @@ const RoleDashboardLayout = ({
     : "User";
 
   const avatarSrc = user?.avatarUrl
-    ? user.avatarUrl.startsWith("http")
+    ? user.avatarUrl.startsWith("http") || user.avatarUrl.startsWith("data:")
       ? user.avatarUrl
       : `${SERVER_BASE_URL}${user.avatarUrl}`
     : "";
